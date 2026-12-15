@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -15,19 +14,28 @@ import {
   FaTools,
 } from "react-icons/fa";
 
-import {
-  getBookings,
-  cancelBooking,
-} from "../services/bookingService";
+import { getBookings, cancelBooking, checkCallEligibility, } from "../services/bookingService";
+
+import { createOrder, verifyPayment } from "../services/paymentService";
 
 import ReviewForm from "../components/ReviewForm";
 
-const statusSteps = [
-  "Pending",
-  "Accepted",
-  "On The Way",
-  "Completed",
-];
+const loadRazorpayScript = () => {
+  return new Promise((resolve) => {
+    if (window.Razorpay) {
+      resolve(true);
+      return;
+    }
+
+    const script = document.createElement("script");
+    script.src = "https://checkout.razorpay.com/v1/checkout.js";
+    script.onload = () => resolve(true);
+    script.onerror = () => resolve(false);
+    document.body.appendChild(script);
+  });
+};
+
+const statusSteps = ["Pending", "Accepted", "On The Way", "Completed"];
 
 function BookingProgress({ status }) {
   const currentIndex = statusSteps.indexOf(status);
@@ -51,8 +59,7 @@ function BookingProgress({ status }) {
 
       <div className="flex items-start">
         {statusSteps.map((step, index) => {
-          const completed =
-            currentIndex >= 0 && index <= currentIndex;
+          const completed = currentIndex >= 0 && index <= currentIndex;
 
           return (
             <div key={step} className="relative flex-1">
@@ -64,11 +71,7 @@ function BookingProgress({ status }) {
                       : "bg-slate-100 text-slate-400"
                   }`}
                 >
-                  {completed ? (
-                    <FaCheckCircle />
-                  ) : (
-                    index + 1
-                  )}
+                  {completed ? <FaCheckCircle /> : index + 1}
                 </div>
 
                 <span className="mt-2 text-center text-[10px] font-medium leading-4 text-slate-500 sm:text-xs">
@@ -79,9 +82,7 @@ function BookingProgress({ status }) {
               {index < statusSteps.length - 1 && (
                 <div
                   className={`absolute left-[calc(50%+16px)] top-4 h-0.5 w-[calc(100%-32px)] ${
-                    currentIndex > index
-                      ? "bg-blue-600"
-                      : "bg-slate-200"
+                    currentIndex > index ? "bg-blue-600" : "bg-slate-200"
                   }`}
                 />
               )}
@@ -100,29 +101,45 @@ export default function MyBookings() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [cancellingId, setCancellingId] = useState(null);
+  const [checkingCallId, setCheckingCallId] = useState(null);
+const [callResults, setCallResults] = useState({});
 
   useEffect(() => {
-    loadBookings();
+    loadBookings(true);
+
+    const intervalId = setInterval(() => {
+      loadBookings(false);
+    }, 10000);
+
+    return () => clearInterval(intervalId);
   }, []);
 
-  const loadBookings = async () => {
+  const loadBookings = async (showLoader = false) => {
     try {
-      setLoading(true);
+      // Only show full-page loader when explicitly requested
+      if (showLoader) {
+        setLoading(true);
+      }
+
       setError("");
 
       const res = await getBookings();
+
       setBookings(Array.isArray(res.data) ? res.data : []);
     } catch (err) {
       console.error("MY BOOKINGS ERROR:", err);
-      setError("Unable to load your bookings. Please try again.");
+
+      setError("Unable to refresh your bookings. Please try again.");
     } finally {
-      setLoading(false);
+      if (showLoader) {
+        setLoading(false);
+      }
     }
   };
 
   const handleCancel = async (booking) => {
     const confirmed = window.confirm(
-      "Are you sure you want to cancel this booking?"
+      "Are you sure you want to cancel this booking?",
     );
 
     if (!confirmed) return;
@@ -136,12 +153,129 @@ export default function MyBookings() {
       await loadBookings();
     } catch (err) {
       console.error("CANCEL BOOKING ERROR:", err);
-      alert(
-        err.response?.data?.detail ||
-          "Unable to cancel this booking."
-      );
+      alert(err.response?.data?.detail || "Unable to cancel this booking.");
     } finally {
       setCancellingId(null);
+    }
+  };
+
+  const handleCallCheck = async (booking) => {
+  try {
+    setCheckingCallId(booking.id);
+
+    const response = await checkCallEligibility(booking.id);
+
+    setCallResults((previous) => ({
+      ...previous,
+      [booking.id]: {
+        available: response.data.call_available,
+        message: response.data.message || response.data.reason,
+      },
+    }));
+  } catch (err) {
+    setCallResults((previous) => ({
+      ...previous,
+      [booking.id]: {
+        available: false,
+        message:
+          err.response?.data?.detail ||
+          "Unable to check call availability.",
+      },
+    }));
+  } finally {
+    setCheckingCallId(null);
+  }
+};
+
+  const [payingId, setPayingId] = useState(null);
+
+  const handlePayment = async (booking) => {
+    try {
+      setPayingId(booking.id);
+
+      const loaded = await loadRazorpayScript();
+
+      if (!loaded) {
+        throw new Error("Unable to load Razorpay");
+      }
+
+      // Create order using booking ID
+      const order = await createOrder(booking.id);
+
+      if (!order?.order_id || !order?.key_id) {
+        throw new Error("Invalid payment order response");
+      }
+
+      const options = {
+        key: order.key_id,
+        amount: order.amount,
+        currency: order.currency || "INR",
+        name: "HomeAI",
+        description: "Home service booking",
+        order_id: order.order_id,
+
+        handler: async (response) => {
+          try {
+            const result = await verifyPayment({
+              booking_id: booking.id,
+              razorpay_order_id: response.razorpay_order_id,
+              razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_signature: response.razorpay_signature,
+            });
+
+            if (result.payment_status !== "Paid") {
+              throw new Error("Payment verification is pending");
+            }
+
+            alert("Payment verified successfully!");
+            await loadBookings();
+          } catch (error) {
+            console.error("PAYMENT VERIFICATION ERROR:", error);
+
+            alert(
+              error.response?.data?.detail ||
+                error.message ||
+                "Payment verification failed. Please check your booking status.",
+            );
+
+            await loadBookings();
+          } finally {
+            setPayingId(null);
+          }
+        },
+
+        modal: {
+          ondismiss: () => setPayingId(null),
+        },
+
+        theme: {
+          color: "#2563eb",
+        },
+      };
+
+      const checkout = new window.Razorpay(options);
+
+      checkout.on("payment.failed", (response) => {
+        console.error("PAYMENT FAILED:", response.error);
+
+        alert(
+          response.error?.description || "Payment failed. Please try again.",
+        );
+
+        setPayingId(null);
+      });
+
+      checkout.open();
+    } catch (error) {
+      console.error("PAYMENT ERROR:", error);
+
+      alert(
+        error.response?.data?.detail ||
+          error.message ||
+          "Unable to start payment.",
+      );
+
+      setPayingId(null);
     }
   };
 
@@ -204,12 +338,14 @@ export default function MyBookings() {
             <div className="col-span-2 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:col-span-1">
               <FaClock className="text-amber-500" />
               <p className="mt-3 text-2xl font-black text-slate-900">
-                {bookings.filter(
-                  (b) =>
-                    !["Completed", "Cancelled", "Rejected"].includes(
-                      b.status
-                    )
-                ).length}
+                {
+                  bookings.filter(
+                    (b) =>
+                      !["Completed", "Cancelled", "Rejected"].includes(
+                        b.status,
+                      ),
+                  ).length
+                }
               </p>
               <p className="text-xs text-slate-500">In progress</p>
             </div>
@@ -222,7 +358,7 @@ export default function MyBookings() {
           <div className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-5 text-sm text-red-700">
             {error}
             <button
-              onClick={loadBookings}
+              onClick={() => loadBookings(true)}
               className="ml-3 font-bold underline"
             >
               Retry
@@ -284,9 +420,7 @@ export default function MyBookings() {
                     </div>
 
                     <div className="sm:text-right">
-                      <p className="text-xs text-slate-400">
-                        Service price
-                      </p>
+                      <p className="text-xs text-slate-400">Service price</p>
                       <p className="mt-1 text-2xl font-black text-blue-600">
                         ₹{service.price ?? booking.amount ?? "—"}
                       </p>
@@ -295,8 +429,7 @@ export default function MyBookings() {
                         className={`mt-2 inline-flex rounded-full px-3 py-1 text-xs font-bold ${
                           status === "Completed"
                             ? "bg-emerald-50 text-emerald-700"
-                            : status === "Cancelled" ||
-                                status === "Rejected"
+                            : status === "Cancelled" || status === "Rejected"
                               ? "bg-red-50 text-red-700"
                               : "bg-amber-50 text-amber-700"
                         }`}
@@ -312,9 +445,7 @@ export default function MyBookings() {
                         <FaCalendarAlt />
                       </div>
                       <div>
-                        <p className="text-xs text-slate-400">
-                          Booking date
-                        </p>
+                        <p className="text-xs text-slate-400">Booking date</p>
                         <p className="mt-1 text-sm font-semibold text-slate-800">
                           {booking.booking_date || "Not specified"}
                         </p>
@@ -326,9 +457,7 @@ export default function MyBookings() {
                         <FaClock />
                       </div>
                       <div>
-                        <p className="text-xs text-slate-400">
-                          Preferred time
-                        </p>
+                        <p className="text-xs text-slate-400">Preferred time</p>
                         <p className="mt-1 text-sm font-semibold text-slate-800">
                           {booking.booking_time || "Not specified"}
                         </p>
@@ -373,9 +502,7 @@ export default function MyBookings() {
                         <FaCreditCard />
                       </div>
                       <div>
-                        <p className="text-xs text-slate-400">
-                          Payment status
-                        </p>
+                        <p className="text-xs text-slate-400">Payment status</p>
                         <p className="mt-1 text-sm font-semibold text-slate-800">
                           {booking.payment_status || "Not available"}
                         </p>
@@ -386,7 +513,54 @@ export default function MyBookings() {
                   <div className="border-t border-slate-100 px-5 py-5 sm:px-6">
                     <BookingProgress status={status} />
 
+                    {booking.start_otp_display &&
+  !booking.start_otp_verified &&
+  ["Accepted", "On The Way"].includes(status) && (
+    <div className="mt-5 rounded-2xl border border-blue-200 bg-blue-50 p-5">
+      <p className="text-sm font-bold text-blue-800">
+        Your Service Start OTP
+      </p>
+
+      <p className="mt-2 text-3xl font-black tracking-[0.3em] text-blue-700">
+        {booking.start_otp_display}
+      </p>
+
+      <p className="mt-2 text-xs text-blue-700">
+        Share this OTP with your service professional only when they arrive
+        and are ready to start the service.
+      </p>
+    </div>
+  )}
+
                     <div className="mt-6 flex flex-wrap gap-3">
+
+                      {booking.provider_id &&
+  ["Accepted", "On The Way", "In Progress"].includes(status) && (
+    <div className="w-full">
+      <button
+        type="button"
+        onClick={() => handleCallCheck(booking)}
+        disabled={checkingCallId === booking.id}
+        className="rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
+      >
+        {checkingCallId === booking.id
+          ? "Checking..."
+          : "📞 Check Call Availability"}
+      </button>
+
+      {callResults[booking.id] && (
+        <p
+          className={`mt-2 text-sm font-medium ${
+            callResults[booking.id].available
+              ? "text-emerald-700"
+              : "text-amber-700"
+          }`}
+        >
+          {callResults[booking.id].message}
+        </p>
+      )}
+    </div>
+  )}
                       {canCancel && (
                         <button
                           disabled={cancellingId === booking.id}
@@ -398,6 +572,22 @@ export default function MyBookings() {
                             : "Cancel Booking"}
                         </button>
                       )}
+
+                      {!["Cancelled", "Rejected", "Completed"].includes(
+                        status,
+                      ) &&
+                        booking.payment_status !== "Paid" && (
+                          <button
+                            disabled={payingId === booking.id}
+                            onClick={() => handlePayment(booking)}
+                            className="flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-blue-700 disabled:opacity-50"
+                          >
+                            <FaCreditCard />
+                            {payingId === booking.id
+                              ? "Processing..."
+                              : "Pay Online"}
+                          </button>
+                        )}
 
                       {status === "Completed" && booking.provider_id && (
                         <button
@@ -418,10 +608,7 @@ export default function MyBookings() {
                     </div>
 
                     {status === "Completed" && (
-                      <div
-                        id={`review-${booking.id}`}
-                        className="mt-5"
-                      >
+                      <div id={`review-${booking.id}`} className="mt-5">
                         {booking.provider_id ? (
                           <ReviewForm
                             bookingId={booking.id}
@@ -429,7 +616,8 @@ export default function MyBookings() {
                           />
                         ) : (
                           <p className="rounded-xl bg-amber-50 p-4 text-sm text-amber-800">
-                            Provider details are unavailable for this booking, so a review cannot be linked yet.
+                            Provider details are unavailable for this booking,
+                            so a review cannot be linked yet.
                           </p>
                         )}
                       </div>

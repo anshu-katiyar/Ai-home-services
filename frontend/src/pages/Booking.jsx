@@ -1,26 +1,37 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
-import {
-  FaArrowLeft,
-  FaCalendarAlt,
-  FaCheckCircle,
-  FaClock,
-  FaMapMarkerAlt,
-  FaShieldAlt,
-} from "react-icons/fa";
+import { FaArrowLeft, FaCalendarAlt, FaCheckCircle, FaClock, FaMapMarkerAlt,  FaShieldAlt } from "react-icons/fa";
 
 import { getServiceById } from "../services/serviceService";
 import { createBooking } from "../services/bookingService";
 
 import PaymentButton from "../components/PaymentButton";
 import LocationPicker from "../components/LocationPicker";
+import {
+  getRecommendedProviders,
+  trackProviderClick
+} from "../services/recommendationService";
+import {
+    getMyAddresses,
+    addMyAddress
+} from "../services/accountService";
+
 
 export default function Booking() {
   const { id } = useParams();
   const navigate = useNavigate();
 
   const [service, setService] = useState(null);
+  const [providers, setProviders] = useState([]);
+  const [selectedProvider, setSelectedProvider] = useState(null);
+  const [impressionId, setImpressionId] = useState(null);
+
+const [recommendationType, setRecommendationType] = useState(
+    "history_based_baseline"
+);
+  const [providersLoading, setProvidersLoading] = useState(false);
+  const [providerError, setProviderError] = useState("");
 
   const [form, setForm] = useState({
     address: "",
@@ -30,12 +41,65 @@ export default function Booking() {
 
   const [location, setLocation] = useState(null);
 
+  const [savedAddresses, setSavedAddresses] = useState([]);
+const [selectedAddressId, setSelectedAddressId] = useState("");
+const [addressLoading, setAddressLoading] = useState(true);
+const [showNewAddress, setShowNewAddress] = useState(false);
+
+const [newAddress, setNewAddress] = useState({
+    label: "Home",
+    receiver_name: "",
+    phone: "",
+    address_line: "",
+    landmark: "",
+    city: "",
+    state: "",
+    postal_code: "",
+    is_default: false
+});
+
+const loadSavedAddresses = async () => {
+    try {
+        const data = await getMyAddresses();
+        const list = Array.isArray(data) ? data : [];
+
+        setSavedAddresses(list);
+
+        const defaultAddress = list.find(
+            (address) => address.is_default
+        );
+
+        if (defaultAddress) {
+            setSelectedAddressId(defaultAddress.id);
+            setForm((prev) => ({
+                ...prev,
+                address: [
+                    defaultAddress.address_line,
+                    defaultAddress.landmark,
+                    defaultAddress.city,
+                    defaultAddress.state,
+                    defaultAddress.postal_code
+                ].filter(Boolean).join(", ")
+            }));
+        }
+    } catch (err) {
+        console.error("SAVED ADDRESS LOAD ERROR:", err);
+    } finally {
+        setAddressLoading(false);
+    }
+};
+
+useEffect(() => {
+    loadSavedAddresses();
+}, []);
+
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    loadService();
-  }, [id]);
+  loadService();
+  loadRecommendedProviders();
+}, [id]);
 
   const loadService = async () => {
     try {
@@ -60,14 +124,87 @@ setService(data);
     }
   };
 
+const loadRecommendedProviders = async () => {
+  try {
+    setProvidersLoading(true);
+    setProviderError("");
+
+    const data = await getRecommendedProviders(id);
+    const list = data.recommendations || [];
+
+    setImpressionId(data.impression_id || null);
+
+    setRecommendationType(
+    data.recommendation_type || "history_based_baseline"
+);
+
+setProviders(list);
+    setImpressionId(data.impression_id);
+
+    // Automatically select the highest-ranked provider.
+    // The customer can choose another provider.
+    setSelectedProvider(list[0] || null);
+  } catch (err) {
+    console.error("PROVIDER RECOMMENDATION ERROR:", err);
+
+    setProviders([]);
+    setSelectedProvider(null);
+
+    setProviderError(
+      err.response?.data?.detail ||
+      "Unable to load recommended providers."
+    );
+  } finally {
+    setProvidersLoading(false);
+  }
+};
+
   const handleChange = (e) => {
-    setForm({
-      ...form,
-      [e.target.name]: e.target.value,
-    });
-  };
+    const { name, value } = e.target;
+
+    setForm((prev) => ({
+        ...prev,
+        [name]: value
+    }));
+
+    if (name === "address") {
+        setSelectedAddressId("");
+    }
+};
+
+  const handleProviderSelect = async (provider) => {
+    // Select provider immediately
+    setSelectedProvider(provider);
+
+    if (!impressionId) {
+        console.warn("Impression ID unavailable. Click not tracked.");
+        return;
+    }
+
+    try {
+        const result = await trackProviderClick({
+            impression_id: impressionId,
+            provider_id: provider.provider_id
+        });
+
+        console.log("PROVIDER CLICK TRACKED:", result);
+
+    } catch (err) {
+        // Tracking failure should not block booking
+        console.error(
+            "PROVIDER CLICK TRACKING ERROR:",
+            err.response?.data || err.message
+        );
+    }
+};
 
   const validateBooking = () => {
+
+    if (!selectedProvider) {
+      alert("Please select an available service provider.");
+      return false;
+    }
+
     if (!form.address.trim()) {
       alert("Please enter your service address.");
       return false;
@@ -91,45 +228,48 @@ setService(data);
     return true;
   };
 
-  const handlePaymentSuccess = async (payment) => {
+  
+const prepareBooking = async () => {
+    const selectedPosition = providers.findIndex(
+    (provider) =>
+        provider.provider_id === selectedProvider.provider_id
+);
+
+const bookingData = {
+    service_id: id,
+    provider_id: selectedProvider.provider_id,
+    address: form.address,
+    booking_date: form.booking_date,
+    booking_time: form.booking_time,
+    latitude: location?.lat,
+    longitude: location?.lng,
+    payment_method: "Online",
+
+    // Recommendation tracking
+    recommendation_impression_id: impressionId,
+    recommended_position:
+        selectedPosition >= 0 ? selectedPosition + 1 : null,
+    recommendation_source: recommendationType
+};
     try {
-      const bookingData = {
-        service_id: id,
+        const res = await createBooking(bookingData);
+        console.log("PENDING BOOKING CREATED:", res.data);
 
-        address: form.address,
-
-        booking_date: form.booking_date,
-
-        booking_time: form.booking_time,
-
-        latitude: location?.lat,
-
-        longitude: location?.lng,
-
-        payment_id: payment.razorpay_payment_id,
-
-        order_id: payment.razorpay_order_id,
-
-        payment_status: "Paid",
-      };
-
-      console.log("BOOKING DATA:", bookingData);
-
-      const res = await createBooking(bookingData);
-
-      alert(
-        res.data.message ||
-          "Booking confirmed successfully!"
-      );
-
-      navigate("/my-bookings");
-
+        return res.data.booking_id;
     } catch (err) {
-      console.error("BOOKING ERROR:", err);
+        console.error("BOOKING CREATION ERROR:", err);
 
-      alert("Payment successful, but booking creation failed. Please contact support.");
+        throw new Error(
+            err.response?.data?.detail ||
+            "Unable to create booking"
+        );
     }
-  };
+};
+
+const handlePaymentSuccess = () => {
+    navigate("/my-bookings");
+};
+
 
   if (loading) {
     return (
@@ -263,6 +403,106 @@ setService(data);
 
               </div>
 
+              <div className="mt-6 space-y-4">
+    {addressLoading ? (
+        <p className="text-sm text-slate-500">
+            Loading saved addresses...
+        </p>
+    ) : (
+        <>
+            {savedAddresses.length > 0 && (
+                <div>
+                    <label className="mb-2 block text-sm font-semibold text-slate-700">
+                        Select Saved Address
+                    </label>
+
+                    <select
+                        value={selectedAddressId}
+                        onChange={handleSavedAddressSelect}
+                        className="w-full rounded-2xl border border-slate-200 bg-white p-4 text-sm outline-none focus:border-blue-500"
+                    >
+                        <option value="">Choose an address</option>
+
+                        {savedAddresses.map((address) => (
+                            <option key={address.id} value={address.id}>
+                                {address.label} - {address.address_line}, {address.city}
+                                {address.is_default ? " (Default)" : ""}
+                            </option>
+                        ))}
+                    </select>
+                </div>
+            )}
+
+            <button
+                type="button"
+                onClick={() => setShowNewAddress(!showNewAddress)}
+                className="text-sm font-semibold text-blue-600 hover:text-blue-800"
+            >
+                {showNewAddress ? "− Cancel" : "+ Add New Address"}
+            </button>
+
+            {showNewAddress && (
+                <form
+                    onSubmit={handleNewAddressSave}
+                    className="space-y-3 rounded-2xl border border-slate-200 bg-slate-50 p-4"
+                >
+                    <h3 className="font-semibold text-slate-800">
+                        Save New Address
+                    </h3>
+
+                    <select
+                        name="label"
+                        value={newAddress.label}
+                        onChange={(e) =>
+                            setNewAddress({
+                                ...newAddress,
+                                label: e.target.value
+                            })
+                        }
+                        className="w-full rounded-xl border border-slate-200 bg-white p-3 text-sm"
+                    >
+                        <option value="Home">Home</option>
+                        <option value="Office">Office</option>
+                        <option value="Other">Other</option>
+                    </select>
+
+                    {[
+                        ["receiver_name", "Receiver Name"],
+                        ["phone", "Phone Number"],
+                        ["address_line", "House / Street Address"],
+                        ["landmark", "Landmark (Optional)"],
+                        ["city", "City"],
+                        ["state", "State"],
+                        ["postal_code", "PIN Code"]
+                    ].map(([name, placeholder]) => (
+                        <input
+                            key={name}
+                            name={name}
+                            value={newAddress[name]}
+                            onChange={(e) =>
+                                setNewAddress({
+                                    ...newAddress,
+                                    [name]: e.target.value
+                                })
+                            }
+                            placeholder={placeholder}
+                            required={!["landmark"].includes(name)}
+                            className="w-full rounded-xl border border-slate-200 bg-white p-3 text-sm outline-none focus:border-blue-500"
+                        />
+                    ))}
+
+                    <button
+                        type="submit"
+                        className="rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-700"
+                    >
+                        Save Address
+                    </button>
+                </form>
+            )}
+        </>
+    )}
+</div>
+
               <textarea
                 name="address"
                 value={form.address}
@@ -297,6 +537,92 @@ setService(data);
               )}
 
             </div>
+
+            {/* AI Recommended Providers */}
+<div className="mt-6 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+  <div className="mb-5">
+    <p className="text-sm font-bold uppercase tracking-wider text-blue-600">
+      AI Recommendations
+    </p>
+
+    <h2 className="mt-2 text-xl font-bold text-slate-900">
+      Choose your service professional
+    </h2>
+
+    <p className="mt-2 text-sm text-slate-500">
+      Compare available providers and select your preferred professional.
+    </p>
+  </div>
+
+  {providersLoading && (
+    <p className="text-sm text-slate-500">
+      Finding recommended providers...
+    </p>
+  )}
+
+  {providerError && (
+    <div className="rounded-xl bg-red-50 p-4 text-sm text-red-700">
+      {providerError}
+    </div>
+  )}
+
+  {!providersLoading &&
+    !providerError &&
+    providers.length === 0 && (
+      <div className="rounded-xl bg-amber-50 p-4 text-sm text-amber-800">
+        No eligible providers are currently available for this service.
+      </div>
+    )}
+
+  <div className="space-y-3">
+    {providers.map((provider) => {
+      const isSelected =
+        selectedProvider?.provider_id === provider.provider_id;
+
+      return (
+        <button
+          key={provider.provider_id}
+          type="button"
+          onClick={() => handleProviderSelect(provider)}          className={`w-full rounded-2xl border p-4 text-left transition ${
+            isSelected
+              ? "border-blue-600 bg-blue-50 ring-2 ring-blue-100"
+              : "border-slate-200 hover:border-blue-300"
+          }`}
+        >
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <h3 className="font-bold text-slate-900">
+                {provider.provider_name}
+              </h3>
+
+              <p className="mt-1 text-sm text-slate-500">
+                {provider.matched_category || service.category}
+              </p>
+
+              <p className="mt-2 text-sm text-slate-600">
+                ⭐ {Number(provider.average_rating || 0).toFixed(1)} rating
+              </p>
+
+              <p className="mt-1 text-xs text-slate-500">
+                {provider.completed_bookings || 0} completed bookings
+              </p>
+            </div>
+
+            <div className="text-right">
+              <span className="rounded-full bg-white px-3 py-1 text-xs font-bold text-blue-700">
+                Score: {provider.recommendation_score}/100
+              </span>
+
+              <p className="mt-3 text-sm font-semibold text-blue-700">
+                {isSelected ? "✓ Selected" : "Select"}
+              </p>
+            </div>
+          </div>
+        </button>
+      );
+    })}
+  </div>
+</div>
 
             {/* Date / Time */}
 
@@ -463,11 +789,13 @@ setService(data);
 
               </div>
 
-              <PaymentButton
-                amount={Number(service.price)}
-                validate={validateBooking}
-                onSuccess={handlePaymentSuccess}
-              />
+              
+<PaymentButton
+    validate={validateBooking}
+    prepareBooking={prepareBooking}
+    onSuccess={handlePaymentSuccess}
+/>
+
 
               <div className="mt-4 flex items-center justify-center gap-2 text-xs text-slate-400">
                 <FaClock />

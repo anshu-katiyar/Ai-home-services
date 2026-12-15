@@ -1,47 +1,29 @@
-const stats = [
-  {
-    number: "10K+",
-    title: "Happy Customers",
-  },
-  {
-    number: "500+",
-    title: "Verified Professionals",
-  },
-  {
-    number: "50+",
-    title: "Service Areas",
-  },
-  {
-    number: "24/7",
-    title: "AI Assistance",
-  },
+
+import { FaCalendarCheck, FaRobot, FaShieldAlt, FaHome } from "react-icons/fa";
+
+const items = [
+  { icon: FaCalendarCheck, title: "Simple booking", desc: "Book home services in a few steps" },
+  { icon: FaRobot, title: "AI assistance", desc: "Smart help when you need it" },
+  { icon: FaShieldAlt, title: "Trust-focused", desc: "A platform built around your peace of mind" },
+  { icon: FaHome, title: "All in one place", desc: "Manage your home service needs together" },
 ];
 
 export default function Stats() {
   return (
-    <section className="border-y border-slate-200 bg-slate-50 py-14">
-
-      <div className="mx-auto grid max-w-7xl grid-cols-2 gap-8 px-5 sm:px-6 md:grid-cols-4 lg:px-8">
-
-        {stats.map((item) => (
-          <div
-            key={item.title}
-            className="text-center"
-          >
-
-            <h2 className="text-3xl font-black tracking-tight text-slate-900 sm:text-4xl">
-              {item.number}
-            </h2>
-
-            <p className="mt-2 text-sm font-medium text-slate-500">
-              {item.title}
-            </p>
-
+    <section className="border-y border-[#E8E2D8] bg-white py-12">
+      <div className="mx-auto grid max-w-7xl grid-cols-2 gap-8 px-5 sm:px-8 lg:grid-cols-4">
+        {items.map(({ icon: Icon, title, desc }) => (
+          <div key={title} className="flex items-start gap-4">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#F3E5DB] text-[#B9673D]">
+              <Icon />
+            </div>
+            <div>
+              <h3 className="font-extrabold text-[#292D29]">{title}</h3>
+              <p className="mt-1 text-sm leading-5 text-[#85867F]">{desc}</p>
+            </div>
           </div>
         ))}
-
       </div>
-
     </section>
   );
 }

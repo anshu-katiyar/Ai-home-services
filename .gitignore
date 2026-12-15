@@ -17,3 +17,18 @@ frontend/dist/
 # OS files
 .DS_Store
 Thumbs.db
+# Local backups
+*.backup.py
+*.backup.jsx
+
+# Editor settings
+.vscode/
+
+# Root environment files
+.env
+.env.*
+!.env.example
+
+# Backup files
+*_backup.py
+*_backup.jsx

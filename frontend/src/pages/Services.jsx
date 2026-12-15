@@ -14,9 +14,9 @@ import ServiceCard from "../components/common/ServiceCard";
 export default function Services() {
   const [services, setServices] = useState([]);
   const [searchParams, setSearchParams] = useSearchParams();
-
-  const [search, setSearch] = useState("");
-  const [category, setCategory] = useState(
+const initialCategory = searchParams.get("category") || "";
+const [search, setSearch] = useState(searchParams.get("search") || "");
+const [category, setCategory] = useState(
     searchParams.get("category") || "All"
   );
 
@@ -24,6 +24,11 @@ export default function Services() {
   const [error, setError] = useState("");
 
   // Load services
+
+  useEffect(() => {
+  setSearch(searchParams.get("search") || "");
+}, [searchParams]);
+
   useEffect(() => {
     fetchServices();
   }, []);

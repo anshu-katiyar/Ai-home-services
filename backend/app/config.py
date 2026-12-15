@@ -29,3 +29,5 @@ MAIL_FROM_NAME = os.getenv("MAIL_FROM_NAME")
 MAIL_STARTTLS = os.getenv("MAIL_STARTTLS") == "True"
 
 MAIL_SSL_TLS = os.getenv("MAIL_SSL_TLS") == "True"
+
+OTP_SECRET = os.getenv("OTP_SECRET", SECRET_KEY)

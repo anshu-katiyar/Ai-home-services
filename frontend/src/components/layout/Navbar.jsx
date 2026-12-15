@@ -1,20 +1,15 @@
 import { Link, useLocation } from "react-router-dom";
 import {
-  FaBell,
-  FaHome,
-  FaRobot,
-  FaBars,
-  FaTimes,
-  FaTools,
+  FaBell, FaHome, FaRobot, FaBars, FaTimes, FaTools, FaUserCircle,
 } from "react-icons/fa";
 import { MdMiscellaneousServices } from "react-icons/md";
-import { useEffect, useState } from "react";
-
+import { useEffect, useRef, useState } from "react";
 import { useAuth } from "../../context/AuthContext";
 
 import {
   getNotifications,
   markNotificationRead,
+  markAllNotificationsRead,
 } from "../../services/notificationService";
 
 export default function Navbar() {
@@ -25,8 +20,9 @@ export default function Navbar() {
   const [notifications, setNotifications] = useState([]);
   const [showNotifications, setShowNotifications] = useState(false);
   const [mobileMenu, setMobileMenu] = useState(false);
-  const [lastNotificationId, setLastNotificationId] = useState(null);
-
+  const [showAccountMenu, setShowAccountMenu] = useState(false);
+const seenNotificationIdsRef = useRef(new Set());
+const hasLoadedNotificationsRef = useRef(false);
   const unreadCount = notifications.filter(
     (notification) => !notification.is_read
   ).length;
@@ -52,30 +48,47 @@ export default function Navbar() {
   useEffect(() => {
     setMobileMenu(false);
     setShowNotifications(false);
+    setShowAccountMenu(false);
   }, [location.pathname]);
 
   const loadNotifications = async () => {
     try {
-      const data = await getNotifications();
+        const data = await getNotifications();
 
-      setNotifications(data);
+        if (!hasLoadedNotificationsRef.current) {
+            data.forEach((notification) => {
+                seenNotificationIdsRef.current.add(notification.id);
+            });
 
-      if (data.length > 0) {
-        if (lastNotificationId === null) {
-          setLastNotificationId(data[0].id);
-        } else if (lastNotificationId !== data[0].id) {
-          setLastNotificationId(data[0].id);
-
-          showBrowserNotification(
-            data[0].title,
-            data[0].message
-          );
+            hasLoadedNotificationsRef.current = true;
+            setNotifications(data);
+            return;
         }
-      }
+
+        const newNotifications = data.filter(
+            (notification) =>
+                !seenNotificationIdsRef.current.has(notification.id)
+        );
+
+        newNotifications.forEach((notification) => {
+            seenNotificationIdsRef.current.add(notification.id);
+        });
+
+        setNotifications(data);
+
+        if (newNotifications.length > 0) {
+            const latestNotification = newNotifications[0];
+
+            showBrowserNotification(
+                latestNotification.title,
+                latestNotification.message
+            );
+        }
+
     } catch (error) {
-      console.log(error);
+        console.error("Notification loading failed:", error);
     }
-  };
+};
 
   const showBrowserNotification = (title, message) => {
     if (
@@ -112,6 +125,24 @@ export default function Navbar() {
         ? "text-blue-600"
         : "text-slate-600 hover:text-blue-600"
     }`;
+
+
+const handleMarkAllRead = async () => {
+  try {
+    await markAllNotificationsRead();
+
+    setNotifications((previous) =>
+      previous.map((notification) => ({
+        ...notification,
+        is_read: true,
+      }))
+    );
+  } catch (error) {
+    console.error("Unable to mark notifications as read", error);
+  }
+};
+
+
 
   return (
     <header className="sticky top-0 z-[100] border-b border-slate-200/80 bg-white/90 backdrop-blur-xl">
@@ -178,6 +209,15 @@ export default function Navbar() {
             </Link>
           )}
 
+          {token && (
+  <Link
+    to="/profile"
+    className="rounded-xl px-4 py-3 font-medium text-slate-700 hover:bg-blue-50 hover:text-blue-600"
+  >
+    👤 My Account
+  </Link>
+)}
+
           {token && role === "provider" && (
             <Link
               to="/provider-dashboard"
@@ -187,14 +227,17 @@ export default function Navbar() {
             </Link>
           )}
 
-          {token && role === "admin" && (
-            <Link
-              to="/admin"
-              className={navClass("/admin")}
-            >
-              Admin
-            </Link>
-          )}
+          {token && ["admin", "owner"].includes(role) && (
+  <Link to="/admin" className={navClass("/admin")}>
+    Admin Dashboard
+  </Link>
+)}
+
+{token && role === "owner" && (
+  <Link to="/owner/team" className={navClass("/owner/team")}>
+    Owner Management
+  </Link>
+)}
 
         </nav>
 
@@ -241,6 +284,15 @@ export default function Navbar() {
                     <span className="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-600">
                       {unreadCount} unread
                     </span>
+
+                    {unreadCount > 0 && (
+  <button
+    onClick={handleMarkAllRead}
+    className="text-xs font-semibold text-blue-600 hover:text-blue-800"
+  >
+    Mark all as read
+  </button>
+)}
                   </div>
 
                   <div className="max-h-96 overflow-y-auto">
@@ -299,6 +351,35 @@ export default function Navbar() {
 
             </div>
           )}
+
+          {token && (
+  <div className="relative">
+    <button
+      onClick={() => setShowAccountMenu(!showAccountMenu)}
+      className="flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-blue-50"
+    >
+      <FaUserCircle className="text-lg text-blue-600" />
+      My Account
+    </button>
+
+    {showAccountMenu && (
+      <div className="absolute right-0 mt-3 w-64 overflow-hidden rounded-xl border border-slate-200 bg-white py-2 shadow-xl">
+        <Link to="/profile" className="block px-4 py-3 text-sm hover:bg-blue-50">
+          My Profile
+        </Link>
+        <Link to="/settings" className="block px-4 py-3 text-sm hover:bg-blue-50">
+  Settings & Privacy
+</Link>
+        <Link to="/profile" className="block px-4 py-3 text-sm hover:bg-blue-50">
+          Manage HomeAI Account
+        </Link>
+        <Link to="/help-support" className="block px-4 py-3 text-sm hover:bg-blue-50">
+  Help & Support
+</Link>
+      </div>
+    )}
+  </div>
+)}
 
           {/* Desktop Auth */}
 
@@ -364,12 +445,12 @@ export default function Navbar() {
               🛠️ Services
             </Link>
 
-            <Link
+            {/* <Link
               to="/assistant"
               className="rounded-xl px-4 py-3 font-medium text-slate-700 hover:bg-blue-50 hover:text-blue-600"
             >
               🤖 AI Assistant
-            </Link>
+            </Link> */}
 
             {token && (
               <Link
@@ -380,6 +461,15 @@ export default function Navbar() {
               </Link>
             )}
 
+            {token && (
+  <Link
+    to="/profile"
+    className="rounded-xl px-4 py-3 font-medium text-slate-700 hover:bg-blue-50 hover:text-blue-600"
+  >
+    👤 My Account
+  </Link>
+)}
+
             {token && role === "provider" && (
               <Link
                 to="/provider-dashboard"
@@ -389,14 +479,23 @@ export default function Navbar() {
               </Link>
             )}
 
-            {token && role === "admin" && (
-              <Link
-                to="/admin"
-                className="rounded-xl px-4 py-3 font-medium text-slate-700 hover:bg-blue-50 hover:text-blue-600"
-              >
-                ⚙️ Admin Dashboard
-              </Link>
-            )}
+{token && ["admin", "owner"].includes(role) && (
+  <Link
+    to="/admin"
+    className="rounded-xl px-4 py-3 font-medium text-slate-700 hover:bg-blue-50 hover:text-blue-600"
+  >
+    ⚙️ Admin Dashboard
+  </Link>
+)}
+
+{token && role === "owner" && (
+  <Link
+    to="/owner/team"
+    className="rounded-xl px-4 py-3 font-medium text-slate-700 hover:bg-blue-50 hover:text-blue-600"
+  >
+    👑 Owner Management
+  </Link>
+)}
 
             <div className="mt-2 border-t border-slate-100 pt-3">
 

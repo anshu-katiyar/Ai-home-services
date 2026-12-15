@@ -1,0 +1,4 @@
+impression_id,service_id,provider_id,position,recommendation_score,recommendation_type,label_booked,booking_status,booking_completed,booking_rejected,booking_cancelled
+6b054272cd54de2d768f5614,6acdaaebe3d83fdbe1d0ca29,6b0539fc711ef52bf7142b1d,1,0,new_provider_fallback,1,completed,1,0,0
+6b054272cd54de2d768f5614,6acdaaebe3d83fdbe1d0ca29,6b053a3d711ef52bf7142b1e,2,0,new_provider_fallback,0,,0,0,0
+6b054272cd54de2d768f5614,6acdaaebe3d83fdbe1d0ca29,6b053a7d711ef52bf7142b1f,3,0,new_provider_fallback,0,,0,0,0

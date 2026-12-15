@@ -18,3 +18,25 @@ uri = "mongodb+srv://homeaianshu:Anshu9104@homeai-cluster.pvdwcpg.mongodb.net/?a
 client = MongoClient(uri)
 
 print(client.admin.command("ping"))
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

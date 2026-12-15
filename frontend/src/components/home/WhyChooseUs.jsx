@@ -1,70 +1,39 @@
-import {
-  FaUserShield,
-  FaRobot,
-  FaClock,
-  FaMoneyCheckAlt,
-} from "react-icons/fa";
+
+import { FaUserShield, FaRobot, FaClock, FaWallet } from "react-icons/fa";
 
 const features = [
-  {
-    icon: <FaUserShield size={40} />,
-    title: "Verified Professionals",
-    desc: "Every service provider is verified before joining.",
-  },
-  {
-    icon: <FaRobot size={40} />,
-    title: "AI Smart Matching",
-    desc: "AI finds the best provider based on your needs.",
-  },
-  {
-    icon: <FaClock size={40} />,
-    title: "Quick Booking",
-    desc: "Book any service within minutes.",
-  },
-  {
-    icon: <FaMoneyCheckAlt size={40} />,
-    title: "Transparent Pricing",
-    desc: "Know the estimated cost before booking.",
-  },
+  { icon: FaUserShield, title: "Trust comes first", desc: "A service experience designed with customer confidence and safety in mind." },
+  { icon: FaRobot, title: "Smarter assistance", desc: "AI-powered assistance helps you understand your home service needs." },
+  { icon: FaClock, title: "Convenient booking", desc: "Find services and manage your bookings from one place." },
+  { icon: FaWallet, title: "Clear service details", desc: "See service information and pricing before placing a booking." },
 ];
 
 export default function WhyChooseUs() {
   return (
-    <section className="py-20 bg-slate-100">
-      <div className="max-w-7xl mx-auto px-6">
-
-        <h2 className="text-4xl font-bold text-center">
-          Why Choose HomeAI?
-        </h2>
-
-        <p className="text-center text-gray-500 mt-4">
-          Smart AI + Trusted Professionals + Fast Service
-        </p>
-
-        <div className="grid md:grid-cols-4 gap-8 mt-14">
-
-          {features.map((item) => (
-            <div
-              key={item.title}
-              className="bg-white rounded-2xl shadow-md p-8 text-center hover:shadow-xl transition duration-300"
-            >
-              <div className="text-blue-600 flex justify-center mb-5">
-                {item.icon}
-              </div>
-
-              <h3 className="font-bold text-xl">
-                {item.title}
-              </h3>
-
-              <p className="text-gray-500 mt-3">
-                {item.desc}
-              </p>
-
-            </div>
-          ))}
-
+    <section className="bg-[#EEEAE1] py-20 sm:py-24">
+      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+        <div className="mx-auto max-w-2xl text-center">
+          <p className="text-xs font-extrabold uppercase tracking-[.2em] text-[#B65F39]">The HomeAI difference</p>
+          <h2 className="mt-3 text-3xl font-black tracking-tight text-[#252825] sm:text-4xl">
+            A smarter way to care for home.
+          </h2>
+          <p className="mt-4 leading-7 text-[#777970]">
+            Less hassle in finding help. More confidence in managing your home.
+          </p>
         </div>
 
+        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {features.map(({ icon: Icon, title, desc }, index) => (
+            <article key={title} className="rounded-2xl border border-[#E2DACE] bg-[#F9F7F2] p-7 transition duration-300 hover:-translate-y-1 hover:shadow-lg">
+              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#F0DED2] text-xl text-[#AE5B38]">
+                <Icon />
+              </div>
+              <p className="mt-7 text-xs font-bold tracking-widest text-[#B7A99A]">0{index + 1}</p>
+              <h3 className="mt-2 text-lg font-extrabold text-[#292D29]">{title}</h3>
+              <p className="mt-3 text-sm leading-6 text-[#777970]">{desc}</p>
+            </article>
+          ))}
+        </div>
       </div>
     </section>
   );

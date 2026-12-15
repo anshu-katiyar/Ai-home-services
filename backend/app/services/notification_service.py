@@ -1,5 +1,6 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from app.database import db
+
 
 def create_notification(
     receiver_email,
@@ -7,9 +8,8 @@ def create_notification(
     message,
     notification_type="booking"
 ):
-
-    print("===== Notification Function Called =====")
-    print("Receiver:", receiver_email)
+    if not receiver_email:
+        return None
 
     data = {
         "receiver_email": receiver_email,
@@ -17,9 +17,9 @@ def create_notification(
         "message": message,
         "type": notification_type,
         "is_read": False,
-        "created_at": datetime.utcnow()
+        "created_at": datetime.now(timezone.utc)
     }
 
     result = db.notifications.insert_one(data)
 
-    print("Inserted ID:", result.inserted_id)
+    return str(result.inserted_id)
