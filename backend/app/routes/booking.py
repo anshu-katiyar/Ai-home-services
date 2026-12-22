@@ -39,6 +39,46 @@ async def add_booking(
 ):
     data = booking.model_dump()
     data["customer_email"] = user["email"]
+    # Validate saved address ownership and preserve address snapshot
+    address_id = data.get("address_id")
+
+    if address_id:
+        customer = users_collection.find_one(
+            {"email": user["email"]},
+            {"addresses": 1}
+        )
+
+        saved_addresses = customer.get("addresses", []) if customer else []
+
+        selected_address = next(
+            (
+                item for item in saved_addresses
+                if item.get("id") == address_id
+            ),
+            None
+        )
+
+        if not selected_address:
+            raise HTTPException(
+                status_code=400,
+                detail="Selected address does not belong to your account"
+            )
+
+        data["address_details"] = selected_address
+
+        data["address"] = ", ".join(
+            str(value)
+            for value in [
+                selected_address.get("flat_house_no"),
+                selected_address.get("building_name"),
+                selected_address.get("address_line"),
+                selected_address.get("landmark"),
+                selected_address.get("city"),
+                selected_address.get("state"),
+                selected_address.get("postal_code"),
+            ]
+            if value
+        )
 
     # 1. Validate service ID
     service_id = data.get("service_id")

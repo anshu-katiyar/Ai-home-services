@@ -27,16 +27,26 @@ class AccountProfileUpdate(BaseModel):
 
 
 class AddressInput(BaseModel):
-    label: Literal["Home", "Office", "Other"] = "Home"
+    label: Literal["Home", "Work", "Company", "Office", "Other"] = "Home"
+
     receiver_name: str = Field(..., min_length=2, max_length=100)
     phone: str = Field(..., pattern=r"^[6-9]\d{9}$")
+    alternate_phone: Optional[str] = Field(
+        default=None,
+        pattern=r"^[6-9]\d{9}$"
+    )
+
+    flat_house_no: str = Field(..., min_length=1, max_length=100)
+    building_name: Optional[str] = Field(default=None, max_length=150)
     address_line: str = Field(..., min_length=5, max_length=250)
     landmark: Optional[str] = Field(default=None, max_length=150)
+
     city: str = Field(..., min_length=2, max_length=100)
     state: str = Field(..., min_length=2, max_length=100)
     postal_code: str = Field(..., pattern=r"^\d{6}$")
-    is_default: bool = False
 
+    region: Literal["Urban", "Rural"] = "Urban"
+    is_default: bool = False
 
 def get_safe_profile(user):
     return {

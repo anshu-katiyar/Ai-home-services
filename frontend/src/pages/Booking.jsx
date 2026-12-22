@@ -33,11 +33,30 @@ const [recommendationType, setRecommendationType] = useState(
   const [providersLoading, setProvidersLoading] = useState(false);
   const [providerError, setProviderError] = useState("");
 
-  const [form, setForm] = useState({
-    address: "",
-    booking_date: "",
-    booking_time: "",
-  });
+const getLocalDateTime = () => {
+  const now = new Date();
+
+  const date = [
+    now.getFullYear(),
+    String(now.getMonth() + 1).padStart(2, "0"),
+    String(now.getDate()).padStart(2, "0"),
+  ].join("-");
+
+  const time = [
+    String(now.getHours()).padStart(2, "0"),
+    String(now.getMinutes()).padStart(2, "0"),
+  ].join(":");
+
+  return { date, time };
+};
+
+const initialDateTime = getLocalDateTime();
+
+const [form, setForm] = useState({
+  address: "",
+  booking_date: initialDateTime.date,
+  booking_time: initialDateTime.time,
+});
 
   const [location, setLocation] = useState(null);
 
@@ -45,18 +64,25 @@ const [recommendationType, setRecommendationType] = useState(
 const [selectedAddressId, setSelectedAddressId] = useState("");
 const [addressLoading, setAddressLoading] = useState(true);
 const [showNewAddress, setShowNewAddress] = useState(false);
+const [addressSaving, setAddressSaving] = useState(false);
+
 
 const [newAddress, setNewAddress] = useState({
-    label: "Home",
-    receiver_name: "",
-    phone: "",
-    address_line: "",
-    landmark: "",
-    city: "",
-    state: "",
-    postal_code: "",
-    is_default: false
+  label: "Home",
+  receiver_name: "",
+  phone: "",
+  alternate_phone: "",
+  flat_house_no: "",
+  building_name: "",
+  address_line: "",
+  landmark: "",
+  city: "",
+  state: "",
+  postal_code: "",
+  region: "Urban",
+  is_default: false,
 });
+
 
 const loadSavedAddresses = async () => {
     try {
@@ -74,12 +100,14 @@ const loadSavedAddresses = async () => {
             setForm((prev) => ({
                 ...prev,
                 address: [
-                    defaultAddress.address_line,
-                    defaultAddress.landmark,
-                    defaultAddress.city,
-                    defaultAddress.state,
-                    defaultAddress.postal_code
-                ].filter(Boolean).join(", ")
+    defaultAddress.flat_house_no,
+    defaultAddress.building_name,
+    defaultAddress.address_line,
+    defaultAddress.landmark,
+    defaultAddress.city,
+    defaultAddress.state,
+    defaultAddress.postal_code
+].filter(Boolean).join(", ")
             }));
         }
     } catch (err) {
@@ -88,6 +116,109 @@ const loadSavedAddresses = async () => {
         setAddressLoading(false);
     }
 };
+
+
+const handleSavedAddressSelect = (addressId) => {
+  setSelectedAddressId(addressId);
+
+  const selected = savedAddresses.find(
+    (item) => item.id === addressId
+  );
+
+  if (!selected) return;
+
+  setShowNewAddress(false);
+
+  setForm((prev) => ({
+    ...prev,
+    address: [
+      selected.flat_house_no,
+      selected.building_name,
+      selected.address_line,
+      selected.landmark,
+      selected.city,
+      selected.state,
+      selected.postal_code,
+    ].filter(Boolean).join(", "),
+  }));
+
+  setNewAddress({
+    label: selected.label || "Home",
+    receiver_name: selected.receiver_name || "",
+    phone: selected.phone || "",
+    alternate_phone: selected.alternate_phone || "",
+    flat_house_no: selected.flat_house_no || "",
+    building_name: selected.building_name || "",
+    address_line: selected.address_line || "",
+    landmark: selected.landmark || "",
+    city: selected.city || "",
+    state: selected.state || "",
+    postal_code: selected.postal_code || "",
+    region: selected.region || "Urban",
+    is_default: Boolean(selected.is_default),
+});
+};
+
+const handleNewAddressSave = async (e) => {
+  e.preventDefault();
+
+  setAddressSaving(true);
+
+  try {
+    const payload = {
+      ...newAddress,
+      receiver_name: newAddress.receiver_name.trim(),
+      phone: newAddress.phone.trim(),
+      alternate_phone: newAddress.alternate_phone.trim() || null,
+      flat_house_no: newAddress.flat_house_no.trim(),
+      building_name: newAddress.building_name.trim() || null,
+      address_line: newAddress.address_line.trim(),
+      landmark: newAddress.landmark.trim() || null,
+      city: newAddress.city.trim(),
+      state: newAddress.state.trim(),
+      postal_code: newAddress.postal_code.trim(),
+    };
+
+    const response = await addMyAddress(payload);
+    const savedAddress = response.address;
+
+    if (!savedAddress?.id) {
+      throw new Error("Address was not returned by the server.");
+    }
+
+    setSavedAddresses((prev) => [...prev, savedAddress]);
+    setSelectedAddressId(savedAddress.id);
+
+    setForm((prev) => ({
+      ...prev,
+      address: [
+        savedAddress.flat_house_no,
+        savedAddress.building_name,
+        savedAddress.address_line,
+        savedAddress.landmark,
+        savedAddress.city,
+        savedAddress.state,
+        savedAddress.postal_code,
+      ].filter(Boolean).join(", "),
+    }));
+
+    setShowNewAddress(false);
+
+    alert("Address saved successfully!");
+
+  } catch (err) {
+    console.error("ADDRESS SAVE ERROR:", err);
+
+  } finally {
+    setAddressSaving(false);
+    alert(
+      err.response?.data?.detail ||
+      err.message ||
+      "Unable to save address."
+    );
+  }
+};
+
 
 useEffect(() => {
     loadSavedAddresses();
@@ -205,10 +336,10 @@ setProviders(list);
       return false;
     }
 
-    if (!form.address.trim()) {
-      alert("Please enter your service address.");
-      return false;
-    }
+if (!selectedAddressId) {
+    alert("Please save a new address or select a saved address first.");
+    return false;
+}
 
     if (!form.booking_date) {
       alert("Please select booking date.");
@@ -219,6 +350,15 @@ setProviders(list);
       alert("Please select booking time.");
       return false;
     }
+
+    const selectedDateTime = new Date(
+    `${form.booking_date}T${form.booking_time}`
+);
+
+if (selectedDateTime < new Date()) {
+    alert("Please select a future date and time.");
+    return false;
+}
 
     if (!location) {
       alert("Please select your location on the map.");
@@ -235,10 +375,18 @@ const prepareBooking = async () => {
         provider.provider_id === selectedProvider.provider_id
 );
 
+const selectedAddress = savedAddresses.find(
+    (address) => address.id === selectedAddressId
+);
+
 const bookingData = {
     service_id: id,
     provider_id: selectedProvider.provider_id,
     address: form.address,
+    address_id: selectedAddressId,
+contact_name: selectedAddress?.receiver_name || null,
+contact_phone: selectedAddress?.phone || null,
+alternate_phone: selectedAddress?.alternate_phone || null,
     booking_date: form.booking_date,
     booking_time: form.booking_time,
     latitude: location?.lat,
@@ -417,17 +565,24 @@ const handlePaymentSuccess = () => {
                     </label>
 
                     <select
-                        value={selectedAddressId}
-                        onChange={handleSavedAddressSelect}
-                        className="w-full rounded-2xl border border-slate-200 bg-white p-4 text-sm outline-none focus:border-blue-500"
-                    >
+    value={selectedAddressId}
+    onChange={(e) => handleSavedAddressSelect(e.target.value)}
+    className="w-full rounded-2xl border border-slate-200 bg-white p-4 text-sm outline-none focus:border-blue-500"
+>
                         <option value="">Choose an address</option>
 
                         {savedAddresses.map((address) => (
                             <option key={address.id} value={address.id}>
-                                {address.label} - {address.address_line}, {address.city}
-                                {address.is_default ? " (Default)" : ""}
-                            </option>
+    {address.label} - {
+        [
+            address.flat_house_no,
+            address.building_name,
+            address.address_line,
+            address.city
+        ].filter(Boolean).join(", ")
+    }
+    {address.is_default ? " (Default)" : ""}
+</option>
                         ))}
                     </select>
                 </div>
@@ -462,41 +617,99 @@ const handlePaymentSuccess = () => {
                         className="w-full rounded-xl border border-slate-200 bg-white p-3 text-sm"
                     >
                         <option value="Home">Home</option>
-                        <option value="Office">Office</option>
+<option value="Work">Work</option>
+<option value="Company">Company</option>
                         <option value="Other">Other</option>
                     </select>
 
                     {[
-                        ["receiver_name", "Receiver Name"],
-                        ["phone", "Phone Number"],
-                        ["address_line", "House / Street Address"],
-                        ["landmark", "Landmark (Optional)"],
-                        ["city", "City"],
-                        ["state", "State"],
-                        ["postal_code", "PIN Code"]
-                    ].map(([name, placeholder]) => (
+    ["receiver_name", "Full Name"],
+    ["phone", "Mobile Number"],
+    ["alternate_phone", "Alternate Mobile Number (Optional)"],
+    ["flat_house_no", "Flat / House Number"],
+    ["building_name", "Building Name (Optional)"],
+    ["address_line", "Street / Area / Complete Address"],
+    ["landmark", "Famous Landmark (Optional)"],
+    ["city", "City"],
+    ["state", "State"],
+    ["postal_code", "PIN Code"]
+].map(([name, placeholder]) => (
                         <input
-                            key={name}
-                            name={name}
-                            value={newAddress[name]}
-                            onChange={(e) =>
-                                setNewAddress({
-                                    ...newAddress,
-                                    [name]: e.target.value
-                                })
-                            }
-                            placeholder={placeholder}
-                            required={!["landmark"].includes(name)}
-                            className="w-full rounded-xl border border-slate-200 bg-white p-3 text-sm outline-none focus:border-blue-500"
-                        />
+    key={name}
+    name={name}
+    type={
+        ["phone", "alternate_phone", "postal_code"].includes(name)
+            ? "tel"
+            : "text"
+    }
+    inputMode={
+        ["phone", "alternate_phone", "postal_code"].includes(name)
+            ? "numeric"
+            : "text"
+    }
+    value={newAddress[name] || ""}
+    onChange={(e) =>
+        setNewAddress({
+            ...newAddress,
+            [name]: ["phone", "alternate_phone", "postal_code"].includes(name)
+                ? e.target.value.replace(/\D/g, "").slice(0, name === "postal_code" ? 6 : 10)
+                : e.target.value
+        })
+    }
+    maxLength={
+        name === "postal_code" ? 6 :
+        ["phone", "alternate_phone"].includes(name) ? 10 :
+        undefined
+    }
+    pattern={
+        ["phone", "alternate_phone"].includes(name)
+            ? "[6-9][0-9]{9}"
+            : name === "postal_code"
+                ? "[0-9]{6}"
+                : undefined
+    }
+    placeholder={placeholder}
+    required={!["landmark", "alternate_phone", "building_name"].includes(name)}
+    className="w-full rounded-xl border border-slate-200 bg-white p-3 text-sm outline-none focus:border-blue-500"
+/>
                     ))}
 
-                    <button
-                        type="submit"
-                        className="rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-700"
-                    >
-                        Save Address
-                    </button>
+                  <div className="rounded-xl border border-slate-200 bg-white p-4">
+    <label className="mb-3 block text-sm font-semibold text-slate-700">
+        Select Your Region
+    </label>
+
+    <div className="flex flex-wrap gap-6">
+        {["Urban", "Rural"].map((region) => (
+            <label
+                key={region}
+                className="flex cursor-pointer items-center gap-2 text-sm font-medium text-slate-700"
+            >
+                <input
+                    type="radio"
+                    name="region"
+                    value={region}
+                    checked={newAddress.region === region}
+                    onChange={(e) =>
+                        setNewAddress({
+                            ...newAddress,
+                            region: e.target.value
+                        })
+                    }
+                    className="h-4 w-4 accent-blue-600"
+                />
+                {region}
+            </label>
+        ))}
+    </div>
+</div>
+<button
+    type="submit"
+    disabled={addressSaving}
+    className="rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+>
+    {addressSaving ? "Saving Address..." : "Save Address"}
+</button>
                 </form>
             )}
         </>
@@ -660,11 +873,7 @@ const handlePaymentSuccess = () => {
                     type="date"
                     name="booking_date"
                     value={form.booking_date}
-                    min={
-                      new Date()
-                        .toISOString()
-                        .split("T")[0]
-                    }
+                    min={getLocalDateTime().date}
                     onChange={handleChange}
                     className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"
                   />

@@ -1,4 +1,6 @@
 
+import { useEffect, useRef, useState } from "react";
+
 import {
   FaBolt,
   FaTint,
@@ -9,6 +11,8 @@ import {
   FaBug,
   FaFilter,
   FaArrowRight,
+  FaChevronLeft,
+  FaChevronRight,
 } from "react-icons/fa";
 
 import { Link } from "react-router-dom";
@@ -73,6 +77,61 @@ const services = [
 ];
 
 export default function Categories() {
+  const sliderRef = useRef(null);
+  const intervalRef = useRef(null);
+  const [paused, setPaused] = useState(false);
+
+  const scrollNext = () => {
+    const slider = sliderRef.current;
+    if (!slider) return;
+
+    const card = slider.querySelector("[data-service-card]");
+    if (!card) return;
+
+    const gap = 16;
+    const distance = card.getBoundingClientRect().width + gap;
+
+    const atEnd =
+      slider.scrollLeft + slider.clientWidth >=
+      slider.scrollWidth - 5;
+
+    if (atEnd) {
+      slider.scrollTo({ left: 0, behavior: "smooth" });
+    } else {
+      slider.scrollBy({ left: distance, behavior: "smooth" });
+    }
+  };
+
+  const scrollPrev = () => {
+    const slider = sliderRef.current;
+    if (!slider) return;
+
+    const card = slider.querySelector("[data-service-card]");
+    if (!card) return;
+
+    const distance = card.getBoundingClientRect().width + 16;
+
+    if (slider.scrollLeft <= 5) {
+      slider.scrollTo({
+        left: slider.scrollWidth,
+        behavior: "smooth",
+      });
+    } else {
+      slider.scrollBy({
+        left: -distance,
+        behavior: "smooth",
+      });
+    }
+  };
+
+  useEffect(() => {
+    if (paused) return;
+
+    intervalRef.current = setInterval(scrollNext, 3000);
+
+    return () => clearInterval(intervalRef.current);
+  }, [paused]);
+
   return (
     <section className="bg-[#F7F4EE] py-20 sm:py-24">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
@@ -105,18 +164,49 @@ export default function Categories() {
           </Link>
         </div>
 
-        <div className="mt-11 grid grid-cols-2 gap-4 md:grid-cols-4">
+        {/* Slider controls */}
+
+        <div className="mt-10 flex justify-end gap-3">
+          <button
+            onClick={scrollPrev}
+            aria-label="Previous services"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-[#DED5C9] bg-white text-[#A65332] transition hover:bg-[#A65332] hover:text-white"
+          >
+            <FaChevronLeft />
+          </button>
+
+          <button
+            onClick={scrollNext}
+            aria-label="Next services"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-[#DED5C9] bg-white text-[#A65332] transition hover:bg-[#A65332] hover:text-white"
+          >
+            <FaChevronRight />
+          </button>
+        </div>
+
+        {/* Services carousel */}
+
+        <div
+          ref={sliderRef}
+          onMouseEnter={() => setPaused(true)}
+          onMouseLeave={() => setPaused(false)}
+          onTouchStart={() => setPaused(true)}
+          onTouchEnd={() => setPaused(false)}
+          className="mt-5 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-5"
+          style={{ scrollbarWidth: "none" }}
+        >
           {services.map((item, index) => {
             const Icon = item.icon;
 
             return (
               <Link
                 key={item.title}
+                data-service-card
                 to={`/services?category=${encodeURIComponent(item.category)}`}
-                className="group relative overflow-hidden rounded-2xl border border-[#E8E2D8] bg-white p-5 transition duration-300 hover:-translate-y-1 hover:border-[#D9B29C] hover:shadow-xl hover:shadow-[#6D5944]/10 sm:p-6"
+                className="group relative min-w-[75%] snap-start overflow-hidden rounded-2xl border border-[#E8E2D8] bg-white p-5 transition duration-300 hover:-translate-y-1 hover:border-[#D9B29C] hover:shadow-xl hover:shadow-[#6D5944]/10 sm:min-w-[45%] lg:min-w-[calc(25%-12px)] sm:p-6"
               >
                 <span className="absolute right-4 top-4 text-xs font-bold text-[#C8C2B8]">
-                  0{index + 1}
+                  {String(index + 1).padStart(2, "0")}
                 </span>
 
                 <div
