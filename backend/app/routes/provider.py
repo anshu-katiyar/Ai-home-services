@@ -178,43 +178,6 @@ def update_booking_status(
                 "RECOMMENDATION OUTCOME TRACKING ERROR"
             )
     
-    # Track recommendation booking outcomes
-    outcome_events = {
-        "Completed": "booking_completed",
-        "Rejected": "booking_rejected",
-    }
-
-    event_type = outcome_events.get(new_status)
-
-    impression_id = booking.get(
-        "recommendation_impression_id"
-    )
-
-    if event_type and impression_id:
-        try:
-            from app.services.recommendation_tracking import (
-                record_recommendation_event
-            )
-
-            record_recommendation_event(
-                event_type=event_type,
-                impression_id=str(impression_id),
-                service_id=str(booking.get("service_id")),
-                provider_id=str(booking.get("provider_id")),
-                customer_email=booking.get("customer_email"),
-                booking_id=str(booking["_id"])
-            )
-
-            logger.info(
-                "Recommendation outcome recorded: %s",
-                event_type
-            )
-
-        except Exception:
-            logger.exception(
-                "RECOMMENDATION OUTCOME TRACKING ERROR"
-            )
-
     notify_customer(booking, new_status)
 
     return {

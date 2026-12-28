@@ -2,3 +2,14 @@ impression_id,service_id,provider_id,position,recommendation_score,recommendatio
 6b054272cd54de2d768f5614,6acdaaebe3d83fdbe1d0ca29,6b0539fc711ef52bf7142b1d,1,0,new_provider_fallback,1,completed,1,0,0
 6b054272cd54de2d768f5614,6acdaaebe3d83fdbe1d0ca29,6b053a3d711ef52bf7142b1e,2,0,new_provider_fallback,0,,0,0,0
 6b054272cd54de2d768f5614,6acdaaebe3d83fdbe1d0ca29,6b053a7d711ef52bf7142b1f,3,0,new_provider_fallback,0,,0,0,0
+6b06f800edb003017184412a,6a8b243b02a3e4c2d4cfba70,6b0539fc711ef52bf7142b1d,1,0,new_provider_fallback,1,pending,0,0,0
+6b06f800edb003017184412a,6a8b243b02a3e4c2d4cfba70,6b053a3d711ef52bf7142b1e,2,0,new_provider_fallback,0,,0,0,0
+6b06f800edb003017184412a,6a8b243b02a3e4c2d4cfba70,6b053a7d711ef52bf7142b1f,3,0,new_provider_fallback,0,,0,0,0
+6b071c5ee1e90a0769ff2ca9,6acdaaebe3d83fdbe1d0ca28,6ad7b4dc5cf01455ed79c750,1,73.0,history_based,0,,0,0,0
+6b071c5ee1e90a0769ff2ca9,6acdaaebe3d83fdbe1d0ca28,6b053a3d711ef52bf7142b1e,2,3.0,history_based,0,,0,0,0
+6b071c5ee1e90a0769ff2ca9,6acdaaebe3d83fdbe1d0ca28,6b0539fc711ef52bf7142b1d,3,0,new_provider_fallback,0,,0,0,0
+6b071c5ee1e90a0769ff2ca9,6acdaaebe3d83fdbe1d0ca28,6b053a7d711ef52bf7142b1f,4,0,new_provider_fallback,1,rejected,0,1,0
+6b07c5eeeff22178f42f782f,6a8b23de02a3e4c2d4cfba6c,6b053a7d711ef52bf7142b1f,1,3.0,history_based,1,on the way,0,0,0
+6b07c5eeeff22178f42f782f,6a8b23de02a3e4c2d4cfba6c,6ad7b4dc5cf01455ed79c750,2,0,new_provider_fallback,0,,0,0,0
+6b07c5eeeff22178f42f782f,6a8b23de02a3e4c2d4cfba6c,6b0539fc711ef52bf7142b1d,3,0,new_provider_fallback,0,,0,0,0
+6b07c5eeeff22178f42f782f,6a8b23de02a3e4c2d4cfba6c,6b053a3d711ef52bf7142b1e,4,0,new_provider_fallback,0,,0,0,0

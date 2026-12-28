@@ -100,9 +100,9 @@ def record_recommendation_event(
                 "Booking does not match recommendation event"
             )
 
-        # Prevent duplicate booking conversion events
+                # Prevent duplicate events for the same booking and event type
         existing_event = db.recommendation_events.find_one({
-            "event_type": "booking_created",
+            "event_type": event_type,
             "booking_id": booking_id
         })
 

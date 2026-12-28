@@ -64,7 +64,7 @@ def get_provider_recommendations(
         "service_id": service_id,
         "customer_email": user.get("email"),
         "requested_at": datetime.now(timezone.utc),
-        "recommendation_type": "history_based_baseline",
+        "recommendation_type": "hybrid_rule_based_v1",
         "total_recommended": len(recommendations),
         "providers_shown": [
             {
@@ -75,6 +75,7 @@ def get_provider_recommendations(
                     "recommendation_type",
                     "history_based",
                 ),
+                "score_breakdown": item.get("score_breakdown", {}),
             }
             for position, item in enumerate(
                 recommendations,
@@ -100,7 +101,7 @@ def get_provider_recommendations(
         "service_id": service_id,
         "service_name": service.get("name", "Service"),
         "impression_id": impression_id,
-        "recommendation_type": "history_based_baseline",
+        "recommendation_type": "hybrid_rule_based_v1",
         "total_recommended": len(recommendations),
         "recommendations": recommendations,
     }

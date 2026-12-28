@@ -266,11 +266,10 @@ const loadRecommendedProviders = async () => {
     setImpressionId(data.impression_id || null);
 
     setRecommendationType(
-    data.recommendation_type || "history_based_baseline"
+    data.recommendation_type || "hybrid_rule_based_v1"
 );
 
 setProviders(list);
-    setImpressionId(data.impression_id);
 
     // Automatically select the highest-ranked provider.
     // The customer can choose another provider.
@@ -819,12 +818,34 @@ const handlePaymentSuccess = () => {
               <p className="mt-1 text-xs text-slate-500">
                 {provider.completed_bookings || 0} completed bookings
               </p>
+
+              <p className="mt-1 text-xs text-slate-500">
+  {provider.verified_reviews_used || 0} verified reviews
+</p>
             </div>
 
             <div className="text-right">
               <span className="rounded-full bg-white px-3 py-1 text-xs font-bold text-blue-700">
                 Score: {provider.recommendation_score}/100
               </span>
+
+              <details className="mt-3 text-xs text-slate-600">
+  <summary className="cursor-pointer font-semibold text-blue-700">
+    Why this score?
+  </summary>
+
+  <div className="mt-2 space-y-1 text-left">
+    <p>Rating: {provider.score_breakdown?.rating_score ?? 0}</p>
+    <p>Completion: {provider.score_breakdown?.completion_score ?? 0}</p>
+    <p>Experience: {provider.score_breakdown?.experience_score ?? 0}</p>
+    <p>Bookings: {provider.score_breakdown?.booking_score ?? 0}</p>
+    <p>Verified reviews: {provider.score_breakdown?.review_count_score ?? 0}</p>
+    <p>New provider boost: {provider.score_breakdown?.new_provider_boost ?? 0}</p>
+    <p>Cancellation penalty: {provider.score_breakdown?.cancellation_penalty ?? 0}</p>
+  </div>
+</details>
+
+
 
               <p className="mt-3 text-sm font-semibold text-blue-700">
                 {isSelected ? "✓ Selected" : "Select"}
