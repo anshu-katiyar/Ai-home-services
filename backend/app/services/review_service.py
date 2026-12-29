@@ -50,3 +50,28 @@ def get_provider_reviews(provider_id):
         "reviews": data
 
     }
+    
+def get_booking_review(booking_id):
+    review = db.reviews.find_one({
+        "booking_id": booking_id
+    })
+
+    if not review:
+        return None
+
+    review["id"] = str(review.pop("_id"))
+    return review
+
+
+def update_booking_review(booking_id, rating, review_text):
+    result = db.reviews.update_one(
+        {"booking_id": booking_id},
+        {
+            "$set": {
+                "rating": rating,
+                "review": review_text
+            }
+        }
+    )
+
+    return result.modified_count    
