@@ -53,6 +53,7 @@ def get_safe_profile(user):
         "full_name": user.get("full_name", ""),
         "email": user.get("email", ""),
         "mobile_number": user.get("mobile_number"),
+        "profile_image_url": user.get("profile_image_url"),
         "mobile_verified": user.get("mobile_verified", False),
         "role": user.get("role", "customer"),
         "addresses": user.get("addresses", []),
@@ -294,3 +295,140 @@ def set_default_address(
     )
 
     return {"message": "Default address updated successfully"}
+from io import BytesIO
+from fastapi import UploadFile, File
+import cloudinary.uploader
+from app.utils import cloudinary_config
+
+@router.post("/profile-photo")
+def upload_profile_photo(
+    current_user: dict = Depends(get_current_user),
+    file: UploadFile = File(...)
+):
+    email = current_user.get("email")
+    get_user_or_404(email)
+
+    allowed_types = {
+        "image/jpeg",
+        "image/png",
+        "image/webp"
+    }
+
+    if file.content_type not in allowed_types:
+        raise HTTPException(
+            status_code=400,
+            detail="Only JPG, PNG and WebP images are allowed"
+        )
+
+    try:
+        image_data = file.file.read(5 * 1024 * 1024 + 1)
+
+        if len(image_data) > 5 * 1024 * 1024:
+            raise HTTPException(
+                status_code=400,
+                detail="Image size must not exceed 5 MB"
+            )
+
+        if not image_data:
+            raise HTTPException(
+                status_code=400,
+                detail="Please select an image"
+            )
+
+        file.file.seek(0)
+
+        result = cloudinary.uploader.upload(
+            file.file,
+            folder="homeai/profile_photos",
+            resource_type="image"
+        )
+
+        profile_image_url = result.get("secure_url")
+        public_id = result.get("public_id")
+
+        if not profile_image_url or not public_id:
+            raise RuntimeError("Cloudinary did not return image details")
+
+        users_collection.update_one(
+            {"email": email},
+            {
+                "$set": {
+                    "profile_image_url": profile_image_url,
+                    "profile_image_public_id": public_id
+                }
+            }
+        )
+
+        return {
+            "message": "Profile photo uploaded successfully",
+            "profile_image_url": profile_image_url
+        }
+
+    except HTTPException:
+        raise
+    except Exception:
+        raise HTTPException(
+            status_code=500,
+            detail="Profile photo upload failed. Please try again."
+        )
+    finally:
+        file.file.close()
+
+
+
+from app.utils.security import hash_password, verify_password
+
+
+class ChangePasswordInput(BaseModel):
+    current_password: str = Field(..., min_length=1)
+    new_password: str = Field(..., min_length=8, max_length=72)
+    confirm_password: str = Field(..., min_length=8, max_length=72)
+
+
+@router.put("/change-password")
+def change_password(
+    data: ChangePasswordInput,
+    current_user: dict = Depends(get_current_user)
+):
+    email = current_user.get("email")
+    user = get_user_or_404(email)
+
+    if not verify_password(data.current_password, user["password"]):
+        raise HTTPException(
+            status_code=400,
+            detail="Current password is incorrect"
+        )
+
+    if data.new_password != data.confirm_password:
+        raise HTTPException(
+            status_code=400,
+            detail="New password and confirm password do not match"
+        )
+
+    if data.current_password == data.new_password:
+        raise HTTPException(
+            status_code=400,
+            detail="New password must be different from current password"
+        )
+
+    if len(data.new_password.encode("utf-8")) > 72:
+        raise HTTPException(
+            status_code=400,
+            detail="Password must not exceed 72 bytes"
+        )
+
+    users_collection.update_one(
+        {"email": email},
+        {
+            "$set": {
+                "password": hash_password(data.new_password)
+            },
+            "$inc": {
+                "token_version": 1
+            }
+        }
+    )
+
+    return {
+        "message": "Password changed successfully. Please login again."
+    }

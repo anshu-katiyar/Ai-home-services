@@ -46,3 +46,5 @@ google-genai==3.10.0
 scikit-learn
 pandas
 joblib
+
+cloudinary==1.49.0

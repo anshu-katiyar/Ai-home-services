@@ -1,5 +1,11 @@
-
+﻿
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
+import {
+    FaUser, FaMapMarkerAlt, FaLock, FaCalendarAlt,
+    FaStar, FaCog, FaQuestionCircle, FaBell, FaSignOutAlt
+} from "react-icons/fa";
 import {
     getMyAccount,
     updateMyAccount,
@@ -9,7 +15,9 @@ import {
     deleteMyAddress,
     setDefaultMyAddress,
     sendMobileOTP,
-    verifyMobileOTP
+    verifyMobileOTP,
+    uploadProfilePhoto,
+    changeMyPassword
 } from "../services/accountService";
 
 const emptyAddress = {
@@ -25,9 +33,24 @@ const emptyAddress = {
 };
 
 export default function Profile() {
+    const navigate = useNavigate();
+    const { logout } = useAuth();
     const [profile, setProfile] = useState(null);
     const [fullName, setFullName] = useState("");
     const [mobileNumber, setMobileNumber] = useState("");
+
+    const [activeSection, setActiveSection] = useState("personal");
+    const [photoUploading, setPhotoUploading] = useState(false);
+
+    const [showCurrentPassword, setShowCurrentPassword] = useState(false);
+    const [showNewPassword, setShowNewPassword] = useState(false);
+    const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
+    const [passwordForm, setPasswordForm] = useState({
+        current_password: "",
+        new_password: "",
+        confirm_password: ""
+    });
 
     const [otp, setOtp] = useState("");
     const [otpSent, setOtpSent] = useState(false);
@@ -91,6 +114,79 @@ export default function Profile() {
         }
     };
 
+    const handlePhotoChange = async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        setError("");
+        setMessage("");
+
+        const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+
+        if (!allowedTypes.includes(file.type)) {
+            setError("Only JPG, PNG and WebP images are allowed.");
+            e.target.value = "";
+            return;
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+            setError("Image size must not exceed 5 MB.");
+            e.target.value = "";
+            return;
+        }
+
+        try {
+            setPhotoUploading(true);
+
+            const result = await uploadProfilePhoto(file);
+            const updatedProfile = await getMyAccount();
+
+            setProfile(updatedProfile);
+            setMessage("Profile photo updated successfully!");
+        } catch (err) {
+            setError(getErrorMessage(err, "Profile photo upload failed."));
+        } finally {
+            setPhotoUploading(false);
+            e.target.value = "";
+        }
+    };
+
+    const handlePasswordChange = async (e) => {
+        e.preventDefault();
+        setError("");
+        setMessage("");
+
+        if (passwordForm.new_password !== passwordForm.confirm_password) {
+            setError("New password and confirm password do not match.");
+            return;
+        }
+
+        if (passwordForm.new_password.length < 8) {
+            setError("New password must contain at least 8 characters.");
+            return;
+        }
+
+        try {
+            setSaving(true);
+
+            await changeMyPassword(passwordForm);
+
+            setPasswordForm({
+                current_password: "",
+                new_password: "",
+                confirm_password: ""
+            });
+
+            alert("Password changed successfully. Please login again.");
+
+            logout();
+            navigate("/login", { replace: true });
+        } catch (err) {
+            setError(getErrorMessage(err, "Unable to change password."));
+        } finally {
+            setSaving(false);
+        }
+    };
    const handleSendMobileOTP = async () => {
     setError("");
     setMessage("");
@@ -268,7 +364,7 @@ const handleVerifyMobileOTP = async () => {
 
     return (
         <div className="min-h-screen bg-[#f7f8fa] px-4 py-10 sm:px-6">
-            <div className="mx-auto max-w-5xl">
+            <div className="mx-auto max-w-7xl">
 
                 {/* Header */}
                 <div className="mb-8">
@@ -296,12 +392,144 @@ const handleVerifyMobileOTP = async () => {
                     </div>
                 )}
 
-                {/* Profile Card */}
+                <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
+
+                    {/* Premium Account Sidebar */}
+                    <aside className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm lg:sticky lg:top-24">
+                        <div className="mb-7 text-center">
+                            {profile.profile_image_url ? (
+                                <img
+                                    src={profile.profile_image_url}
+                                    alt="Profile"
+                                    className="mx-auto h-24 w-24 rounded-full border-4 border-slate-100 object-cover shadow-md"
+                                />
+                            ) : (
+                                <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-indigo-700 text-3xl font-bold text-white shadow-md">
+                                    {profile.full_name?.charAt(0)?.toUpperCase() || "U"}
+                                </div>
+                            )}
+
+                            <h2 className="mt-4 text-lg font-bold text-slate-900">
+                                {profile.full_name}
+                            </h2>
+                            <p className="mt-1 break-all text-xs text-slate-500">
+                                {profile.email}
+                            </p>
+                            <span className="mt-3 inline-flex rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold capitalize text-blue-700">
+                                {profile.role} account
+                            </span>
+                        </div>
+
+                        <div className="mb-4 border-t border-slate-100 pt-5">
+                            <p className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-400">
+                                ACCOUNT MENU
+                            </p>
+
+                            {[
+                                { id: "personal", label: "Personal Information", icon: FaUser, target: "personal-information" },
+                                { id: "addresses", label: "Saved Addresses", icon: FaMapMarkerAlt, target: "saved-addresses" },
+                                { id: "security", label: "Password & Security", icon: FaLock, target: "password-security" }
+                            ].map((item) => (
+                                <button
+                                    key={item.id}
+                                    type="button"
+                                    onClick={() => {
+                                        setActiveSection(item.id);
+                                        document.getElementById(item.target)?.scrollIntoView({
+                                            behavior: "smooth",
+                                            block: "start"
+                                        });
+                                    }}
+                                    className={`mb-2 flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-semibold transition ${
+                                        activeSection === item.id
+                                            ? "bg-blue-600 text-white shadow-md shadow-blue-100"
+                                            : "text-slate-600 hover:bg-slate-50 hover:text-blue-700"
+                                    }`}
+                                >
+                                    <item.icon className="h-4 w-4 shrink-0" />
+                                    {item.label}
+                                </button>
+                            ))}
+                        </div>
+
+                        <div className="border-t border-slate-100 pt-4">
+                            <p className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-400">
+                                MORE
+                            </p>
+
+                            {[
+                                { label: "My Bookings", icon: FaCalendarAlt, path: "/my-bookings" },
+                                { label: "Reviews & Ratings", icon: FaStar, path: "/my-bookings" },
+                                { label: "Settings", icon: FaCog, path: "/settings" },
+                                { label: "Help & Support", icon: FaQuestionCircle, path: "/help-support" }
+                            ].map((item) => (
+                                <button
+                                    key={item.label}
+                                    type="button"
+                                    onClick={() => navigate(item.path)}
+                                    className="mb-2 flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-semibold text-slate-600 transition hover:bg-slate-50 hover:text-blue-700"
+                                >
+                                    <item.icon className="h-4 w-4 shrink-0" />
+                                    {item.label}
+                                </button>
+                            ))}
+
+                            <button
+                                type="button"
+                                onClick={() => setMessage("Notifications are available from the bell icon in the top navigation.")}
+                                className="mb-2 flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-semibold text-slate-600 transition hover:bg-slate-50 hover:text-blue-700"
+                            >
+                                <FaBell className="h-4 w-4 shrink-0" />
+                                Notifications
+                            </button>
+
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    logout();
+                                    navigate("/login", { replace: true });
+                                }}
+                                className="mt-3 flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-semibold text-red-600 transition hover:bg-red-50"
+                            >
+                                <FaSignOutAlt className="h-4 w-4 shrink-0" />
+                                Logout
+                            </button>
+                        </div>
+                    </aside>
+
+                    <main className="min-w-0 space-y-6">                {/* Profile Card */}
                 <section className="mb-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
                     <div className="mb-7 flex items-center gap-4">
-                        <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-900 text-2xl font-bold text-white">
-                            {profile.full_name?.charAt(0)?.toUpperCase() || "U"}
-                        </div>
+                        <div className="relative shrink-0">
+    {profile.profile_image_url ? (
+        <img
+            src={profile.profile_image_url}
+            alt="Profile"
+            className="h-20 w-20 rounded-full border-4 border-white object-cover shadow-lg"
+        />
+    ) : (
+        <div className="flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-indigo-700 text-3xl font-bold text-white shadow-lg">
+            {profile.full_name?.charAt(0)?.toUpperCase() || "U"}
+        </div>
+    )}
+
+    <label
+        htmlFor="profile-photo-upload"
+        className="absolute bottom-0 right-0 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border-2 border-white bg-slate-900 text-sm text-white shadow-md hover:bg-blue-600"
+        title="Change profile photo"
+    >
+        +
+    </label>
+
+    <input
+        id="profile-photo-upload"
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        className="hidden"
+        onChange={handlePhotoChange}
+        disabled={photoUploading}
+    />
+</div>
 
                         <div>
                             <h2 className="text-xl font-bold text-slate-900">
@@ -357,7 +585,7 @@ const handleVerifyMobileOTP = async () => {
                                 />
                                 {profile.mobile_verified ? (
     <p className="mt-2 text-sm font-semibold text-emerald-600">
-        ✓ Mobile Number Verified
+        âœ“ Mobile Number Verified
     </p>
 ) : (
     <div className="mt-3 space-y-3">
@@ -417,8 +645,91 @@ const handleVerifyMobileOTP = async () => {
                     </form>
                 </section>
 
+                {/* Password & Security */}
+                <section className="mb-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+                    <div className="mb-6">
+                        <p className="text-xs font-semibold uppercase tracking-[0.15em] text-blue-600">
+                            ACCOUNT SECURITY
+                        </p>
+                        <h2 className="mt-1 text-2xl font-bold text-slate-900">
+                            Password & Security
+                        </h2>
+                        <p className="mt-1 text-sm text-slate-500">
+                            Keep your HomeAI account secure with a strong password.
+                        </p>
+                    </div>
+
+                    <form onSubmit={handlePasswordChange} className="max-w-xl space-y-5">
+                        {[
+                            {
+                                label: "Current Password",
+                                name: "current_password",
+                                visible: showCurrentPassword,
+                                toggle: () => setShowCurrentPassword((v) => !v)
+                            },
+                            {
+                                label: "New Password",
+                                name: "new_password",
+                                visible: showNewPassword,
+                                toggle: () => setShowNewPassword((v) => !v)
+                            },
+                            {
+                                label: "Confirm New Password",
+                                name: "confirm_password",
+                                visible: showConfirmPassword,
+                                toggle: () => setShowConfirmPassword((v) => !v)
+                            }
+                        ].map((field) => (
+                            <div key={field.name}>
+                                <label className="mb-2 block text-sm font-semibold text-slate-700">
+                                    {field.label}
+                                </label>
+
+                                <div className="relative">
+                                    <input
+                                        type={field.visible ? "text" : "password"}
+                                        value={passwordForm[field.name]}
+                                        onChange={(e) =>
+                                            setPasswordForm((prev) => ({
+                                                ...prev,
+                                                [field.name]: e.target.value
+                                            }))
+                                        }
+                                        required
+                                        minLength={field.name === "current_password" ? 1 : 8}
+                                        maxLength={72}
+                                        autoComplete="off"
+                                        placeholder={`Enter ${field.label.toLowerCase()}`}
+                                        className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 pr-14 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-50"
+                                    />
+
+                                    <button
+                                        type="button"
+                                        onClick={field.toggle}
+                                        className="absolute inset-y-0 right-3 text-sm font-medium text-slate-500 hover:text-blue-600"
+                                        aria-label={field.visible ? "Hide password" : "Show password"}
+                                    >
+                                        {field.visible ? "Hide" : "Show"}
+                                    </button>
+                                </div>
+                            </div>
+                        ))}
+
+                        <p className="text-xs text-slate-500">
+                            Password must contain at least 8 characters. Your current password is verified securely and cannot be viewed.
+                        </p>
+
+                        <button
+                            type="submit"
+                            disabled={saving || !passwordForm.current_password || !passwordForm.new_password || !passwordForm.confirm_password}
+                            className="rounded-xl bg-slate-900 px-6 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                            {saving ? "Updating..." : "Update Password"}
+                        </button>
+                    </form>
+                </section>
                 {/* Address Section */}
-                <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+                <section id="saved-addresses" className="scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
                     <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
                         <div>
                             <p className="text-xs font-semibold uppercase tracking-[0.15em] text-blue-600">
@@ -624,7 +935,7 @@ const handleVerifyMobileOTP = async () => {
                     {/* Address List */}
                     {addresses.length === 0 ? (
                         <div className="rounded-2xl border border-dashed border-slate-300 px-5 py-12 text-center">
-                            <div className="mb-3 text-4xl">⌖</div>
+                            <div className="mb-3 text-4xl">âŒ–</div>
                             <h3 className="font-semibold text-slate-900">
                                 No saved addresses yet
                             </h3>
@@ -664,7 +975,7 @@ const handleVerifyMobileOTP = async () => {
                                             )}
                                         </div>
                                         <span className="text-lg text-slate-400">
-                                            {address.label === "Home" ? "⌂" : address.label === "Office" ? "▤" : "⌖"}
+                                            {address.label === "Home" ? "âŒ‚" : address.label === "Office" ? "â–¤" : "âŒ–"}
                                         </span>
                                     </div>
 
@@ -714,6 +1025,9 @@ const handleVerifyMobileOTP = async () => {
                         </div>
                     )}
                 </section>
+
+                    </main>
+                </div>
 
                 <p className="mt-6 text-center text-xs text-slate-400">
                     Your HomeAI account information is managed securely.

@@ -56,3 +56,26 @@ export const setDefaultMyAddress = async (addressId) => {
     );
     return response.data;
 };
+
+// Profile Photo Upload
+export const uploadProfilePhoto = async (file) => {
+    const formData = new FormData();
+    formData.append("file", file);
+
+    const response = await api.post(
+        "/account/profile-photo",
+        formData
+    );
+
+    return response.data;
+};
+
+// Change Password
+export const changeMyPassword = async (data) => {
+    const response = await api.put(
+        "/account/change-password",
+        data
+    );
+
+    return response.data;
+};
