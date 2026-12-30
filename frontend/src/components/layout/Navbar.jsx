@@ -1,3 +1,4 @@
+import { getMyAccount } from "../../services/accountService";
 import { Link, useLocation } from "react-router-dom";
 import {
   FaBell, FaHome, FaRobot, FaBars, FaTimes, FaTools, FaUserCircle,
@@ -13,14 +14,34 @@ import {
 } from "../../services/notificationService";
 
 export default function Navbar() {
-  const { token, role, logout } = useAuth();
-
+const { token, role, logout, fullName, email } = useAuth();
   const location = useLocation();
 
   const [notifications, setNotifications] = useState([]);
   const [showNotifications, setShowNotifications] = useState(false);
+
   const [mobileMenu, setMobileMenu] = useState(false);
   const [showAccountMenu, setShowAccountMenu] = useState(false);
+
+  const [profileImage, setProfileImage] = useState("");
+
+useEffect(() => {
+  if (!token) {
+    setProfileImage("");
+    return;
+  }
+
+  const loadAccountProfile = async () => {
+    try {
+      const data = await getMyAccount();
+      setProfileImage(data.profile_image_url || "");
+    } catch (error) {
+      console.error("Navbar profile loading failed:", error);
+    }
+  };
+
+  loadAccountProfile();
+}, [token, location.pathname]);
 const seenNotificationIdsRef = useRef(new Set());
 const hasLoadedNotificationsRef = useRef(false);
   const unreadCount = notifications.filter(
@@ -209,15 +230,6 @@ const handleMarkAllRead = async () => {
             </Link>
           )}
 
-          {token && (
-  <Link
-    to="/profile"
-    className="rounded-xl px-4 py-3 font-medium text-slate-700 hover:bg-blue-50 hover:text-blue-600"
-  >
-    👤 My Account
-  </Link>
-)}
-
           {token && role === "provider" && (
             <Link
               to="/provider-dashboard"
@@ -356,26 +368,74 @@ const handleMarkAllRead = async () => {
   <div className="relative">
     <button
       onClick={() => setShowAccountMenu(!showAccountMenu)}
-      className="flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-blue-50"
+      className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-full border-2 border-blue-100 bg-slate-100 shadow-sm transition hover:border-blue-500"
+      title="My Account"
     >
-      <FaUserCircle className="text-lg text-blue-600" />
-      My Account
+      {profileImage ? (
+        <img
+          src={profileImage}
+          alt="Profile"
+          className="h-full w-full object-cover"
+        />
+      ) : (
+        <FaUserCircle className="text-3xl text-blue-600" />
+      )}
     </button>
 
     {showAccountMenu && (
-      <div className="absolute right-0 mt-3 w-64 overflow-hidden rounded-xl border border-slate-200 bg-white py-2 shadow-xl">
-        <Link to="/profile" className="block px-4 py-3 text-sm hover:bg-blue-50">
-          My Profile
-        </Link>
-        <Link to="/settings" className="block px-4 py-3 text-sm hover:bg-blue-50">
-  Settings & Privacy
-</Link>
-        <Link to="/profile" className="block px-4 py-3 text-sm hover:bg-blue-50">
-          Manage HomeAI Account
-        </Link>
-        <Link to="/help-support" className="block px-4 py-3 text-sm hover:bg-blue-50">
-  Help & Support
-</Link>
+      <div className="absolute right-0 mt-3 w-72 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
+
+        <div className="border-b border-slate-100 bg-slate-50 px-5 py-4">
+          <div className="flex items-center gap-3">
+            {profileImage ? (
+              <img
+                src={profileImage}
+                alt="Profile"
+                className="h-12 w-12 rounded-full object-cover"
+              />
+            ) : (
+              <FaUserCircle className="text-4xl text-blue-600" />
+            )}
+
+            <div className="min-w-0">
+              <p className="truncate font-bold text-slate-900">
+                {fullName || "HomeAI User"}
+              </p>
+              <p className="truncate text-xs text-slate-500">
+                {email || ""}
+              </p>
+              <p className="mt-1 text-xs font-semibold capitalize text-blue-600">
+                {role || "Customer"}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className="py-2">
+          <Link to="/profile" className="block px-5 py-3 text-sm text-slate-700 hover:bg-blue-50">
+            My Profile
+          </Link>
+
+          <Link to="/my-bookings" className="block px-5 py-3 text-sm text-slate-700 hover:bg-blue-50">
+            My Bookings
+          </Link>
+
+          <Link to="/help-support" className="block px-5 py-3 text-sm text-slate-700 hover:bg-blue-50">
+            Help & Support
+          </Link>
+
+          <div className="my-2 border-t border-slate-100" />
+
+          <button
+            onClick={() => {
+              setShowAccountMenu(false);
+              logout();
+            }}
+            className="w-full px-5 py-3 text-left text-sm font-semibold text-red-600 hover:bg-red-50"
+          >
+            Logout
+          </button>
+        </div>
       </div>
     )}
   </div>
@@ -401,14 +461,7 @@ const handleMarkAllRead = async () => {
                   Get Started
                 </Link>
               </>
-            ) : (
-              <button
-                onClick={logout}
-                className="rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-bold text-white hover:bg-slate-800"
-              >
-                Logout
-              </button>
-            )}
+            ) : null}
 
           </div>
 
@@ -461,15 +514,6 @@ const handleMarkAllRead = async () => {
               </Link>
             )}
 
-            {token && (
-  <Link
-    to="/profile"
-    className="rounded-xl px-4 py-3 font-medium text-slate-700 hover:bg-blue-50 hover:text-blue-600"
-  >
-    👤 My Account
-  </Link>
-)}
-
             {token && role === "provider" && (
               <Link
                 to="/provider-dashboard"
@@ -517,15 +561,7 @@ const handleMarkAllRead = async () => {
                   </Link>
 
                 </div>
-              ) : (
-                <button
-                  onClick={logout}
-                  className="w-full rounded-xl bg-slate-900 px-4 py-3 font-bold text-white"
-                >
-                  Logout
-                </button>
-              )}
-
+) : null}
             </div>
 
           </nav>
