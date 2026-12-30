@@ -41,6 +41,35 @@ def require_provider(current_user):
         )
 
 
+
+def require_approved_provider(current_user):
+    """Require an approved provider with a completed profile."""
+    require_provider(current_user)
+    provider = db.users.find_one(
+        {"email": current_user["email"], "role": "provider"},
+        {"verification_status": 1, "profile_completed": 1, "is_available": 1}
+    )
+    if (not provider
+        or provider.get("verification_status") != "approved"
+        or provider.get("profile_completed") is not True):
+        raise HTTPException(
+            status_code=403,
+            detail="Provider account is not approved or profile is incomplete"
+        )
+    return provider
+
+
+def require_available_provider(current_user):
+    """Require an approved and available provider for new bookings."""
+    provider = require_approved_provider(current_user)
+    if provider.get("is_available") is not True:
+        raise HTTPException(
+            status_code=403,
+            detail="Provider is currently unavailable to accept new bookings"
+        )
+    return provider
+
+
 # --------------------------------------------------
 # GET PROVIDER BOOKING
 # --------------------------------------------------
@@ -111,7 +140,7 @@ def update_booking_status(
     new_status
 ):
 
-    require_provider(current_user)
+    require_approved_provider(current_user)
 
     booking = get_provider_booking(
         booking_id,
@@ -196,7 +225,7 @@ def update_booking_status(
 def provider_bookings(
     current_user=Depends(get_current_user)
 ):
-    require_provider(current_user)
+    require_approved_provider(current_user)
 
     email = current_user["email"]
 
@@ -251,7 +280,7 @@ def accept_booking(
     booking_id: str,
     current_user=Depends(get_current_user)
 ):
-    require_provider(current_user)
+    provider = require_available_provider(current_user)
 
     if not ObjectId.is_valid(booking_id):
         raise HTTPException(
@@ -260,20 +289,6 @@ def accept_booking(
         )
 
     email = current_user["email"]
-
-    provider = db.users.find_one({
-        "email": email,
-        "role": "provider",
-        "verification_status": "approved",
-        "is_available": True,
-        "profile_completed": True
-    })
-
-    if not provider:
-        raise HTTPException(
-            status_code=403,
-            detail="Provider is not eligible"
-        )
 
     # Generate OTP when provider accepts the booking
     otp = f"{secrets.randbelow(1000000):06d}"
@@ -347,7 +362,7 @@ def reject_booking(
     booking_id: str,
     current_user=Depends(get_current_user)
 ):
-    require_provider(current_user)
+    require_approved_provider(current_user)
 
     if not ObjectId.is_valid(booking_id):
         raise HTTPException(
@@ -419,7 +434,7 @@ def generate_start_otp(
     booking_id: str,
     current_user=Depends(get_current_user)
 ):
-    require_provider(current_user)
+    require_approved_provider(current_user)
 
     raise HTTPException(
         status_code=410,
@@ -501,7 +516,7 @@ def verify_start_otp(
     current_user=Depends(get_current_user)
 ):
 
-    require_provider(current_user)
+    require_approved_provider(current_user)
 
     booking = get_provider_booking(
         booking_id,
@@ -639,7 +654,7 @@ def complete_booking(
     current_user=Depends(get_current_user)
 ):
 
-    require_provider(current_user)
+    require_approved_provider(current_user)
 
     booking = get_provider_booking(
         booking_id,

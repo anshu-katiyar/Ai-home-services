@@ -152,29 +152,29 @@ export default function CustomerDashboard() {
     };
 
     return (
-        <div className="min-h-screen bg-slate-50 px-4 py-8 sm:px-8">
+        <div className="min-h-screen bg-slate-50 px-4 py-8 transition-colors duration-300 dark:bg-slate-950 sm:px-8">
 
             <div className="mx-auto max-w-7xl">
 
                 {/* Header */}
                 <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
                     <div>
-                        <p className="text-sm font-semibold uppercase tracking-wider text-blue-600">
+                        <p className="text-sm font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400">
                             HomeAI / My Account
                         </p>
 
-                        <h1 className="mt-2 text-3xl font-bold text-slate-900 sm:text-4xl">
+                        <h1 className="mt-2 text-3xl font-bold text-slate-900 dark:text-white sm:text-4xl">
                             Customer Dashboard
                         </h1>
 
-                        <p className="mt-2 text-slate-500">
+                        <p className="mt-2 text-slate-500 dark:text-slate-400">
                             Manage and track all your home service bookings.
                         </p>
                     </div>
 
                     <button
                         onClick={handleLogout}
-                        className="rounded-xl border border-red-200 bg-white px-5 py-2.5 font-semibold text-red-600 transition hover:bg-red-50"
+                        className="rounded-xl border border-red-200 bg-white px-5 py-2.5 font-semibold text-red-600 transition hover:bg-red-50 dark:border-red-900/60 dark:bg-slate-900 dark:text-red-400 dark:hover:bg-red-950/30"
                     >
                         Logout
                     </button>
@@ -187,7 +187,7 @@ export default function CustomerDashboard() {
                         {
                             label: "Total Bookings",
                             value: counts.total,
-                            color: "text-slate-900"
+                            color: "text-slate-900 dark:text-white"
                         },
                         {
                             label: "Pending",
@@ -212,9 +212,9 @@ export default function CustomerDashboard() {
                     ].map((item) => (
                         <div
                             key={item.label}
-                            className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md"
+                            className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md dark:border-slate-800 dark:bg-slate-900"
                         >
-                            <p className="text-sm font-medium text-slate-500">
+                            <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
                                 {item.label}
                             </p>
 
@@ -227,15 +227,15 @@ export default function CustomerDashboard() {
                 </div>
 
                 {/* Bookings */}
-                <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+                <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-7">
 
                     <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
                         <div>
-                            <h2 className="text-xl font-bold text-slate-900">
+                            <h2 className="text-xl font-bold text-slate-900 dark:text-white">
                                 My Bookings
                             </h2>
 
-                            <p className="mt-1 text-sm text-slate-500">
+                            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
                                 View your service booking history.
                             </p>
                         </div>
@@ -257,7 +257,7 @@ export default function CustomerDashboard() {
                                 className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
                                     activeFilter === filter
                                         ? "bg-blue-600 text-white"
-                                        : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                                        : "bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
                                 }`}
                             >
                                 {filter}
@@ -267,14 +267,14 @@ export default function CustomerDashboard() {
 
                     {/* Loading */}
                     {loading && (
-                        <div className="py-16 text-center text-slate-500">
+                        <div className="py-16 text-center text-slate-500 dark:text-slate-400">
                             Loading your bookings...
                         </div>
                     )}
 
                     {/* Error */}
                     {!loading && error && (
-                        <div className="rounded-xl bg-red-50 p-5 text-center text-red-600">
+                        <div className="rounded-xl bg-red-50 p-5 text-center text-red-600 dark:bg-red-950/30 dark:text-red-400">
                             {error}
 
                             <button
@@ -291,11 +291,11 @@ export default function CustomerDashboard() {
                         <div className="py-16 text-center">
                             <div className="mb-4 text-5xl">📋</div>
 
-                            <h3 className="text-lg font-bold text-slate-800">
+                            <h3 className="text-lg font-bold text-slate-800 dark:text-white">
                                 No bookings found
                             </h3>
 
-                            <p className="mt-2 text-sm text-slate-500">
+                            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
                                 Your bookings will appear here once you book a service.
                             </p>
                         </div>
@@ -317,18 +317,18 @@ export default function CustomerDashboard() {
                                 return (
                                     <div
                                         key={booking.id}
-                                        className="rounded-2xl border border-slate-200 p-5 transition hover:border-blue-200 hover:shadow-sm"
+                                        className="rounded-2xl border border-slate-200 p-5 transition hover:border-blue-200 hover:shadow-sm dark:border-slate-700 dark:hover:border-blue-800"
                                     >
                                         <div className="flex flex-wrap items-start justify-between gap-4">
 
                                             <div>
-                                                <h3 className="text-lg font-bold text-slate-900">
+                                                <h3 className="text-lg font-bold text-slate-900 dark:text-white">
                                                     {booking.service_name ||
                                                         booking.service?.name ||
                                                         "Home Service"}
                                                 </h3>
 
-                                                <p className="mt-1 text-xs text-slate-400">
+                                                <p className="mt-1 text-xs text-slate-400 dark:text-slate-500">
                                                     Booking ID: {booking.id}
                                                 </p>
                                             </div>
@@ -344,22 +344,22 @@ export default function CustomerDashboard() {
                                         <div className="mt-5 grid grid-cols-1 gap-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
 
                                             <div>
-                                                <p className="text-slate-400">Booking Date</p>
-                                                <p className="mt-1 font-semibold text-slate-800">
+                                                <p className="text-slate-400 dark:text-slate-500">Booking Date</p>
+                                                <p className="mt-1 font-semibold text-slate-800 dark:text-slate-200">
                                                     {formatDate(booking.booking_date)}
                                                 </p>
                                             </div>
 
                                             <div>
-                                                <p className="text-slate-400">Booking Time</p>
-                                                <p className="mt-1 font-semibold text-slate-800">
+                                                <p className="text-slate-400 dark:text-slate-500">Booking Time</p>
+                                                <p className="mt-1 font-semibold text-slate-800 dark:text-slate-200">
                                                     {booking.booking_time || "Not available"}
                                                 </p>
                                             </div>
 
                                             <div>
-                                                <p className="text-slate-400">Amount</p>
-                                                <p className="mt-1 font-semibold text-slate-800">
+                                                <p className="text-slate-400 dark:text-slate-500">Amount</p>
+                                                <p className="mt-1 font-semibold text-slate-800 dark:text-slate-200">
                                                     {booking.amount != null
                                                         ? `₹${booking.amount}`
                                                         : "Not available"}
@@ -367,29 +367,29 @@ export default function CustomerDashboard() {
                                             </div>
 
                                             <div>
-                                                <p className="text-slate-400">Payment</p>
-                                                <p className="mt-1 font-semibold text-slate-800">
+                                                <p className="text-slate-400 dark:text-slate-500">Payment</p>
+                                                <p className="mt-1 font-semibold text-slate-800 dark:text-slate-200">
                                                     {booking.payment_status || "Pending"}
                                                 </p>
                                             </div>
 
                                         </div>
 
-                                        <div className="mt-4 border-t border-slate-100 pt-4">
-                                            <p className="text-xs text-slate-400">
+                                        <div className="mt-4 border-t border-slate-100 pt-4 dark:border-slate-700">
+                                            <p className="text-xs text-slate-400 dark:text-slate-500">
                                                 Service Address
                                             </p>
 
-                                            <p className="mt-1 text-sm text-slate-700">
+                                            <p className="mt-1 text-sm text-slate-700 dark:text-slate-300">
                                                 {booking.address || "Address not available"}
                                             </p>
                                         </div>
 
                                         <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
 
-                                            <p className="text-sm text-slate-500">
+                                            <p className="text-sm text-slate-500 dark:text-slate-400">
                                                 Provider:{" "}
-                                                <span className="font-semibold text-slate-800">
+                                                <span className="font-semibold text-slate-800 dark:text-slate-200">
                                                     {booking.provider_name || "Waiting for provider"}
                                                 </span>
                                             </p>
@@ -398,7 +398,7 @@ export default function CustomerDashboard() {
                                                 <button
                                                     onClick={() => handleCancel(booking.id)}
                                                     disabled={cancellingId === booking.id}
-                                                    className="rounded-lg border border-red-200 px-4 py-2 text-sm font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-50"
+                                                    className="rounded-lg border border-red-200 px-4 py-2 text-sm font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-50 dark:border-red-900/60 dark:text-red-400 dark:hover:bg-red-950/30"
                                                 >
                                                     {cancellingId === booking.id
                                                         ? "Cancelling..."

@@ -208,14 +208,13 @@ const handleNewAddressSave = async (e) => {
 
   } catch (err) {
     console.error("ADDRESS SAVE ERROR:", err);
-
-  } finally {
-    setAddressSaving(false);
     alert(
       err.response?.data?.detail ||
       err.message ||
       "Unable to save address."
     );
+  } finally {
+    setAddressSaving(false);
   }
 };
 
@@ -417,26 +416,64 @@ const handlePaymentSuccess = () => {
     navigate("/my-bookings");
 };
 
+const goToPayment = () => {
+    if (!validateBooking()) return;
+
+    const selectedAddress = savedAddresses.find(
+        (address) => address.id === selectedAddressId
+    );
+
+    navigate("/payment", {
+        state: {
+            service,
+            booking: {
+                service_id: id,
+                provider_id: selectedProvider.provider_id,
+                address: form.address,
+                address_id: selectedAddressId,
+                contact_name: selectedAddress?.receiver_name || null,
+                contact_phone: selectedAddress?.phone || null,
+                alternate_phone: selectedAddress?.alternate_phone || null,
+                booking_date: form.booking_date,
+                booking_time: form.booking_time,
+                latitude: location?.lat,
+                longitude: location?.lng,
+                payment_method: "Online",
+                recommendation_impression_id: impressionId,
+                recommended_position: (() => {
+                    const position = providers.findIndex(
+                        (provider) =>
+                            provider.provider_id === selectedProvider.provider_id
+                    );
+                    return position >= 0 ? position + 1 : null;
+                })(),
+                recommendation_source: recommendationType
+            },
+            provider: selectedProvider
+        }
+    });
+};
+
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-slate-50 px-5 py-12">
+      <main className="min-h-screen bg-slate-50 dark:bg-slate-950 px-5 py-12">
 
         <div className="mx-auto max-w-6xl">
 
-          <div className="h-6 w-32 animate-pulse rounded bg-slate-200" />
+          <div className="h-6 w-32 animate-pulse rounded bg-slate-200 dark:bg-slate-800" />
 
           <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_380px]">
 
             <div className="space-y-6">
 
-              <div className="h-32 animate-pulse rounded-3xl bg-white" />
+              <div className="h-32 animate-pulse rounded-3xl bg-white dark:bg-slate-900" />
 
-              <div className="h-96 animate-pulse rounded-3xl bg-white" />
+              <div className="h-96 animate-pulse rounded-3xl bg-white dark:bg-slate-900" />
 
             </div>
 
-            <div className="h-80 animate-pulse rounded-3xl bg-white" />
+            <div className="h-80 animate-pulse rounded-3xl bg-white dark:bg-slate-900" />
 
           </div>
 
@@ -448,19 +485,19 @@ const handlePaymentSuccess = () => {
 
   if (error || !service) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-slate-50 px-5">
+      <main className="flex min-h-screen items-center justify-center bg-slate-50 dark:bg-slate-950 px-5">
 
-        <div className="max-w-md rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-sm">
+        <div className="max-w-md rounded-3xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-8 text-center shadow-sm">
 
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-red-50 text-2xl">
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-red-50 dark:bg-red-950/30 text-2xl">
             ⚠️
           </div>
 
-          <h1 className="mt-5 text-2xl font-black text-slate-900">
+          <h1 className="mt-5 text-2xl font-black text-slate-900 dark:text-white">
             Service unavailable
           </h1>
 
-          <p className="mt-2 text-sm text-slate-500">
+          <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
             {error || "This service could not be loaded."}
           </p>
 
@@ -478,11 +515,11 @@ const handlePaymentSuccess = () => {
   }
 
   return (
-    <main className="min-h-screen bg-slate-50">
+    <main className="min-h-screen bg-slate-50 dark:bg-slate-950">
 
       {/* Top */}
 
-      <div className="border-b border-slate-200 bg-white">
+      <div className="border-b border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900">
 
         <div className="mx-auto max-w-6xl px-5 py-4 sm:px-6">
 
@@ -490,7 +527,7 @@ const handlePaymentSuccess = () => {
             onClick={() =>
               navigate(`/services/${service.id}`)
             }
-            className="flex items-center gap-2 text-sm font-semibold text-slate-500 hover:text-blue-600"
+            className="flex items-center gap-2 text-sm font-semibold text-slate-500 dark:text-slate-400 hover:text-blue-600"
           >
             <FaArrowLeft className="text-xs" />
             Back to service
@@ -516,11 +553,11 @@ const handlePaymentSuccess = () => {
                 Book your service
               </p>
 
-              <h1 className="mt-3 text-4xl font-black tracking-tight text-slate-900">
+              <h1 className="mt-3 text-4xl font-black tracking-tight text-slate-900 dark:text-white">
                 Schedule a professional
               </h1>
 
-              <p className="mt-3 text-slate-500">
+              <p className="mt-3 text-slate-500 dark:text-slate-400">
                 Choose your location, date and preferred time.
               </p>
 
@@ -528,21 +565,21 @@ const handlePaymentSuccess = () => {
 
             {/* Address */}
 
-            <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+            <div className="rounded-3xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-6 shadow-sm">
 
               <div className="flex items-center gap-3">
 
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-600">
                   <FaMapMarkerAlt />
                 </div>
 
                 <div>
 
-                  <h2 className="font-bold text-slate-900">
+                  <h2 className="font-bold text-slate-900 dark:text-white">
                     Service location
                   </h2>
 
-                  <p className="text-sm text-slate-500">
+                  <p className="text-sm text-slate-500 dark:text-slate-400">
                     Where should our professional visit?
                   </p>
 
@@ -552,21 +589,21 @@ const handlePaymentSuccess = () => {
 
               <div className="mt-6 space-y-4">
     {addressLoading ? (
-        <p className="text-sm text-slate-500">
+        <p className="text-sm text-slate-500 dark:text-slate-400">
             Loading saved addresses...
         </p>
     ) : (
         <>
             {savedAddresses.length > 0 && (
                 <div>
-                    <label className="mb-2 block text-sm font-semibold text-slate-700">
+                    <label className="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-200">
                         Select Saved Address
                     </label>
 
                     <select
     value={selectedAddressId}
     onChange={(e) => handleSavedAddressSelect(e.target.value)}
-    className="w-full rounded-2xl border border-slate-200 bg-white p-4 text-sm outline-none focus:border-blue-500"
+    className="w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-4 text-sm outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:placeholder:text-slate-500"
 >
                         <option value="">Choose an address</option>
 
@@ -598,9 +635,9 @@ const handlePaymentSuccess = () => {
             {showNewAddress && (
                 <form
                     onSubmit={handleNewAddressSave}
-                    className="space-y-3 rounded-2xl border border-slate-200 bg-slate-50 p-4"
+                    className="space-y-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 p-4"
                 >
-                    <h3 className="font-semibold text-slate-800">
+                    <h3 className="font-semibold text-slate-800 dark:text-slate-100">
                         Save New Address
                     </h3>
 
@@ -613,7 +650,7 @@ const handlePaymentSuccess = () => {
                                 label: e.target.value
                             })
                         }
-                        className="w-full rounded-xl border border-slate-200 bg-white p-3 text-sm"
+                        className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 text-sm"
                     >
                         <option value="Home">Home</option>
 <option value="Work">Work</option>
@@ -669,12 +706,12 @@ const handlePaymentSuccess = () => {
     }
     placeholder={placeholder}
     required={!["landmark", "alternate_phone", "building_name"].includes(name)}
-    className="w-full rounded-xl border border-slate-200 bg-white p-3 text-sm outline-none focus:border-blue-500"
+    className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 text-sm outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:placeholder:text-slate-500"
 />
                     ))}
 
-                  <div className="rounded-xl border border-slate-200 bg-white p-4">
-    <label className="mb-3 block text-sm font-semibold text-slate-700">
+                  <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-4">
+    <label className="mb-3 block text-sm font-semibold text-slate-700 dark:text-slate-200">
         Select Your Region
     </label>
 
@@ -682,7 +719,7 @@ const handlePaymentSuccess = () => {
         {["Urban", "Rural"].map((region) => (
             <label
                 key={region}
-                className="flex cursor-pointer items-center gap-2 text-sm font-medium text-slate-700"
+                className="flex cursor-pointer items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-200"
             >
                 <input
                     type="radio"
@@ -721,10 +758,10 @@ const handlePaymentSuccess = () => {
                 onChange={handleChange}
                 rows={3}
                 placeholder="Enter your complete address..."
-                className="mt-6 w-full resize-none rounded-2xl border border-slate-200 p-4 text-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"
+                className="mt-6 w-full resize-none rounded-2xl border border-slate-200 dark:border-slate-700 p-4 text-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"
               />
 
-              <div className="mt-6 overflow-hidden rounded-2xl border border-slate-200">
+              <div className="mt-6 overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-700">
 
                 <LocationPicker
                   onLocationSelect={(loc) => {
@@ -739,7 +776,7 @@ const handlePaymentSuccess = () => {
               </div>
 
               {location && (
-                <div className="mt-3 flex items-center gap-2 rounded-xl bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700">
+                <div className="mt-3 flex items-center gap-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 px-4 py-3 text-sm font-medium text-emerald-700">
 
                   <FaCheckCircle />
 
@@ -751,29 +788,29 @@ const handlePaymentSuccess = () => {
             </div>
 
             {/* AI Recommended Providers */}
-<div className="mt-6 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+<div className="mt-6 rounded-3xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-6 shadow-sm">
   <div className="mb-5">
     <p className="text-sm font-bold uppercase tracking-wider text-blue-600">
       AI Recommendations
     </p>
 
-    <h2 className="mt-2 text-xl font-bold text-slate-900">
+    <h2 className="mt-2 text-xl font-bold text-slate-900 dark:text-white">
       Choose your service professional
     </h2>
 
-    <p className="mt-2 text-sm text-slate-500">
+    <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
       Compare available providers and select your preferred professional.
     </p>
   </div>
 
   {providersLoading && (
-    <p className="text-sm text-slate-500">
+    <p className="text-sm text-slate-500 dark:text-slate-400">
       Finding recommended providers...
     </p>
   )}
 
   {providerError && (
-    <div className="rounded-xl bg-red-50 p-4 text-sm text-red-700">
+    <div className="rounded-xl bg-red-50 dark:bg-red-950/30 p-4 text-sm text-red-700">
       {providerError}
     </div>
   )}
@@ -781,7 +818,7 @@ const handlePaymentSuccess = () => {
   {!providersLoading &&
     !providerError &&
     providers.length === 0 && (
-      <div className="rounded-xl bg-amber-50 p-4 text-sm text-amber-800">
+      <div className="rounded-xl bg-amber-50 dark:bg-amber-950/30 p-4 text-sm text-amber-800">
         No eligible providers are currently available for this service.
       </div>
     )}
@@ -797,40 +834,40 @@ const handlePaymentSuccess = () => {
           type="button"
           onClick={() => handleProviderSelect(provider)}          className={`w-full rounded-2xl border p-4 text-left transition ${
             isSelected
-              ? "border-blue-600 bg-blue-50 ring-2 ring-blue-100"
-              : "border-slate-200 hover:border-blue-300"
+              ? "border-blue-600 bg-blue-50 dark:bg-blue-950/40 ring-2 ring-blue-100"
+              : "border-slate-200 dark:border-slate-700 hover:border-blue-300"
           }`}
         >
           <div className="flex items-start justify-between gap-3">
             <div>
-              <h3 className="font-bold text-slate-900">
+              <h3 className="font-bold text-slate-900 dark:text-white">
                 {provider.provider_name}
               </h3>
 
-              <p className="mt-1 text-sm text-slate-500">
+              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
                 {provider.matched_category || service.category}
               </p>
 
-              <p className="mt-2 text-sm text-slate-600">
+              <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
                 ⭐ {Number(provider.average_rating || 0).toFixed(1)} rating
               </p>
 
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                 {provider.completed_bookings || 0} completed bookings
               </p>
 
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
   {provider.verified_reviews_used || 0} verified reviews
 </p>
             </div>
 
             <div className="text-right">
-              <span className="rounded-full bg-white px-3 py-1 text-xs font-bold text-blue-700">
+              <span className="rounded-full bg-white dark:bg-slate-900 px-3 py-1 text-xs font-bold text-blue-700">
                 Score: {provider.recommendation_score}/100
               </span>
 
-              <details className="mt-3 text-xs text-slate-600">
-  <summary className="cursor-pointer font-semibold text-blue-700">
+              <details className="mt-3 text-xs text-slate-600 dark:text-slate-300">
+  <summary className="cursor-pointer font-semibold text-blue-700 dark:text-blue-300">
     Why this score?
   </summary>
 
@@ -847,7 +884,7 @@ const handlePaymentSuccess = () => {
 
 
 
-              <p className="mt-3 text-sm font-semibold text-blue-700">
+              <p className="mt-3 text-sm font-semibold text-blue-700 dark:text-blue-300">
                 {isSelected ? "✓ Selected" : "Select"}
               </p>
             </div>
@@ -860,21 +897,21 @@ const handlePaymentSuccess = () => {
 
             {/* Date / Time */}
 
-            <div className="mt-6 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+            <div className="mt-6 rounded-3xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-6 shadow-sm">
 
               <div className="flex items-center gap-3">
 
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-purple-50 text-purple-600">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-purple-50 dark:bg-purple-950/30 text-purple-600">
                   <FaCalendarAlt />
                 </div>
 
                 <div>
 
-                  <h2 className="font-bold text-slate-900">
+                  <h2 className="font-bold text-slate-900 dark:text-white">
                     Schedule your visit
                   </h2>
 
-                  <p className="text-sm text-slate-500">
+                  <p className="text-sm text-slate-500 dark:text-slate-400">
                     Select a convenient date and time.
                   </p>
 
@@ -886,7 +923,7 @@ const handlePaymentSuccess = () => {
 
                 <div>
 
-                  <label className="mb-2 block text-sm font-semibold text-slate-700">
+                  <label className="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-200">
                     Date
                   </label>
 
@@ -896,14 +933,14 @@ const handlePaymentSuccess = () => {
                     value={form.booking_date}
                     min={getLocalDateTime().date}
                     onChange={handleChange}
-                    className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"
+                    className="w-full rounded-xl border border-slate-200 dark:border-slate-700 px-4 py-3 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"
                   />
 
                 </div>
 
                 <div>
 
-                  <label className="mb-2 block text-sm font-semibold text-slate-700">
+                  <label className="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-200">
                     Preferred time
                   </label>
 
@@ -912,7 +949,7 @@ const handlePaymentSuccess = () => {
                     name="booking_time"
                     value={form.booking_time}
                     onChange={handleChange}
-                    className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"
+                    className="w-full rounded-xl border border-slate-200 dark:border-slate-700 px-4 py-3 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"
                   />
 
                 </div>
@@ -927,31 +964,31 @@ const handlePaymentSuccess = () => {
 
           <aside>
 
-            <div className="sticky top-24 rounded-3xl border border-slate-200 bg-white p-6 shadow-lg">
+            <div className="sticky top-24 rounded-3xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-6 shadow-lg">
 
-              <p className="text-sm font-bold uppercase tracking-wider text-slate-400">
+              <p className="text-sm font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
                 Booking summary
               </p>
 
-              <h2 className="mt-3 text-2xl font-black text-slate-900">
+              <h2 className="mt-3 text-2xl font-black text-slate-900 dark:text-white">
                 {service.name}
               </h2>
 
-              <div className="mt-2 inline-flex rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-blue-600">
+              <div className="mt-2 inline-flex rounded-full bg-blue-50 dark:bg-blue-950/40 px-3 py-1 text-xs font-bold text-blue-600">
                 {service.category}
               </div>
 
-              <div className="my-6 h-px bg-slate-100" />
+              <div className="my-6 h-px bg-slate-100 dark:bg-slate-800" />
 
               <div className="space-y-4 text-sm">
 
                 <div className="flex justify-between">
 
-                  <span className="text-slate-500">
+                  <span className="text-slate-500 dark:text-slate-400">
                     Service
                   </span>
 
-                  <span className="font-semibold text-slate-900">
+                  <span className="font-semibold text-slate-900 dark:text-white">
                     {service.name}
                   </span>
 
@@ -959,11 +996,11 @@ const handlePaymentSuccess = () => {
 
                 <div className="flex justify-between">
 
-                  <span className="text-slate-500">
+                  <span className="text-slate-500 dark:text-slate-400">
                     Visit
                   </span>
 
-                  <span className="font-semibold text-slate-900">
+                  <span className="font-semibold text-slate-900 dark:text-white">
                     At your location
                   </span>
 
@@ -971,7 +1008,7 @@ const handlePaymentSuccess = () => {
 
                 <div className="flex justify-between">
 
-                  <span className="text-slate-500">
+                  <span className="text-slate-500 dark:text-slate-400">
                     Price
                   </span>
 
@@ -983,21 +1020,21 @@ const handlePaymentSuccess = () => {
 
               </div>
 
-              <div className="my-6 h-px bg-slate-100" />
+              <div className="my-6 h-px bg-slate-100 dark:bg-slate-800" />
 
               <div className="flex items-end justify-between">
 
-                <span className="font-semibold text-slate-600">
+                <span className="font-semibold text-slate-600 dark:text-slate-300">
                   Total
                 </span>
 
-                <span className="text-3xl font-black text-slate-900">
+                <span className="text-3xl font-black text-slate-900 dark:text-white">
                   ₹{service.price}
                 </span>
 
               </div>
 
-              <div className="mt-6 rounded-2xl bg-slate-50 p-4">
+              <div className="mt-6 rounded-2xl bg-slate-50 dark:bg-slate-950 p-4">
 
                 <div className="flex gap-3">
 
@@ -1005,11 +1042,11 @@ const handlePaymentSuccess = () => {
 
                   <div>
 
-                    <p className="text-sm font-bold text-slate-800">
+                    <p className="text-sm font-bold text-slate-800 dark:text-slate-100">
                       Secure payment
                     </p>
 
-                    <p className="mt-1 text-xs leading-5 text-slate-500">
+                    <p className="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">
                       Your payment is processed securely through Razorpay.
                     </p>
 
@@ -1020,14 +1057,16 @@ const handlePaymentSuccess = () => {
               </div>
 
               
-<PaymentButton
-    validate={validateBooking}
-    prepareBooking={prepareBooking}
-    onSuccess={handlePaymentSuccess}
-/>
+<button
+    type="button"
+    onClick={goToPayment}
+    className="w-full rounded-xl bg-green-600 px-6 py-3 font-semibold text-white transition hover:bg-green-700"
+>
+    Continue to Secure Payment
+</button>
 
 
-              <div className="mt-4 flex items-center justify-center gap-2 text-xs text-slate-400">
+              <div className="mt-4 flex items-center justify-center gap-2 text-xs text-slate-400 dark:text-slate-500">
                 <FaClock />
                 Quick booking • Verified professionals
               </div>

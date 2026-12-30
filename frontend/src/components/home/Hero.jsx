@@ -174,7 +174,7 @@ export default function Hero() {
           {/* Homepage Search + Attachments */}
           <form
             onSubmit={handleSearch}
-            className="mt-9 flex max-w-2xl flex-col gap-2 rounded-2xl bg-[#F7F4EE] p-2 shadow-2xl sm:flex-row"
+            className="mt-9 flex max-w-2xl flex-col gap-2 rounded-2xl bg-[#F7F4EE] p-2 shadow-2xl transition-colors dark:bg-slate-800 sm:flex-row"
           >
             <div className="flex min-w-0 flex-1 items-center gap-3 px-2 sm:px-3">
               <FaSearch className="shrink-0 text-[#9A755F]" />
@@ -183,7 +183,7 @@ export default function Hero() {
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
                 placeholder="Search services or describe a problem..."
-                className="w-full min-w-0 bg-transparent py-3 text-sm text-[#252825] outline-none placeholder:text-[#898B84] sm:text-base"
+                className="w-full min-w-0 bg-transparent py-3 text-sm text-[#252825] outline-none placeholder:text-[#898B84] dark:text-white dark:placeholder:text-slate-400 sm:text-base"
               />
 
               {/* Plus Menu */}
@@ -193,20 +193,20 @@ export default function Hero() {
                   onClick={() => setPlusMenuOpen((prev) => !prev)}
                   aria-label="Open upload options"
                   aria-expanded={plusMenuOpen}
-                  className="flex h-10 w-10 items-center justify-center rounded-full bg-[#EBD8CB] text-2xl font-semibold text-[#A65332] hover:bg-[#DFC5B4]"
+                  className="flex h-10 w-10 items-center justify-center rounded-full bg-[#EBD8CB] text-2xl font-semibold text-[#A65332] hover:bg-[#DFC5B4] dark:bg-slate-700 dark:text-slate-200 dark:hover:bg-slate-600"
                 >
                   {plusMenuOpen ? "×" : "+"}
                 </button>
 
                 {plusMenuOpen && (
-                  <div className="absolute bottom-14 right-0 z-50 w-56 rounded-2xl border border-[#E8E2D8] bg-white p-2 text-[#292D29] shadow-2xl">
+                  <div className="absolute bottom-14 right-0 z-50 w-56 rounded-2xl border border-[#E8E2D8] bg-white p-2 text-[#292D29] shadow-2xl dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
                     <button
                       type="button"
                       onClick={() => {
                         setPlusMenuOpen(false);
                         imageInputRef.current?.click();
                       }}
-                      className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm hover:bg-[#F7F4EE]"
+                      className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm hover:bg-[#F7F4EE] dark:hover:bg-slate-600"
                     >
                       🖼️ Upload Image
                     </button>
@@ -376,7 +376,7 @@ export default function Hero() {
           <div className="absolute -inset-5 rounded-[2.5rem] bg-[#C66A3D]/10 blur-2xl" />
 
           <div className="relative rounded-[2rem] border border-white/10 bg-white/[.07] p-4 shadow-2xl backdrop-blur-xl">
-            <div className="rounded-[1.5rem] bg-[#F7F4EE] p-6 text-[#252825] sm:p-8">
+            <div className="rounded-[1.5rem] bg-[#F7F4EE] p-6 text-[#252825] transition-colors dark:border dark:border-slate-700 dark:bg-slate-800 dark:text-white sm:p-8">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-xs font-bold uppercase tracking-[.16em] text-[#8C8E86]">
@@ -393,7 +393,7 @@ export default function Hero() {
               </div>
 
               <div className="mt-7 space-y-3">
-                <div className="flex items-center gap-4 rounded-2xl border border-[#E7E2D9] bg-white p-4">
+                <div className="flex items-center gap-4 rounded-2xl border border-[#E7E2D9] dark:bg-slate-700 dark:border-slate-600 p-4">
                   <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#F3E5DB] text-lg text-[#B65F39]">
                     <FaShieldAlt />
                   </div>
@@ -406,7 +406,7 @@ export default function Hero() {
                   <FaCheckCircle className="text-[#879681]" />
                 </div>
 
-                <div className="flex items-center gap-4 rounded-2xl border border-[#E7E2D9] bg-white p-4">
+                <div className="flex items-center gap-4 rounded-2xl border border-[#E7E2D9] dark:bg-slate-700 dark:border-slate-600 p-4">
                   <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#E5E9E1] text-lg text-[#687B64]">
                     <FaRobot />
                   </div>
@@ -423,7 +423,7 @@ export default function Hero() {
               <button
                 type="button"
                 onClick={() => navigate("/services")}
-                className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-[#252825] px-5 py-4 text-sm font-bold text-white transition hover:bg-[#3A403A]"
+                className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-[#252825] px-5 py-4 text-sm font-bold text-white transition hover:bg-[#3A403A] dark:bg-slate-700 dark:hover:bg-slate-600"
               >
                 Discover Home Services <FaArrowRight />
               </button>

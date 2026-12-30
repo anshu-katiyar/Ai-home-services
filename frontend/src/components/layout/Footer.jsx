@@ -4,6 +4,7 @@ import {
   FaHome, FaArrowRight, FaEnvelope,
   FaPhoneAlt, FaMapMarkerAlt
 } from "react-icons/fa";
+import AppearanceToggle from "../AppearanceToggle";
 
 const serviceLinks = [
   ["Electrician", "Electrical"],
@@ -79,6 +80,12 @@ export default function Footer() {
             </div>
           </div>
         </div>
+
+
+        {/* Global Appearance Toggle */}
+<div className="flex justify-center border-t border-white/10 py-6">
+  <AppearanceToggle />
+</div>
 
         <div className="flex flex-col gap-4 pt-7 text-xs text-[#969B92] sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} HomeAI. All rights reserved.</p>

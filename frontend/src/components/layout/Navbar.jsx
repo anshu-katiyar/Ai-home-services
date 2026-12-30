@@ -6,6 +6,7 @@ import {
 import { MdMiscellaneousServices } from "react-icons/md";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "../../context/AuthContext";
+import AppearanceToggle from "../AppearanceToggle";
 
 import {
   getNotifications,
@@ -174,11 +175,11 @@ const hasLoadedNotificationsRef = useRef(false);
   };
 
   const navClass = (path) =>
-    `flex items-center gap-2 text-sm font-medium transition ${
-      isActive(path)
-        ? "text-blue-600"
-        : "text-slate-600 hover:text-blue-600"
-    }`;
+  `flex items-center gap-2 text-sm font-medium transition ${
+    isActive(path)
+      ? "text-blue-600 dark:text-blue-400"
+      : "text-slate-600 hover:text-blue-600 dark:text-slate-300 dark:hover:text-blue-400"
+  }`;
 
 
 const handleMarkAllRead = async () => {
@@ -199,7 +200,7 @@ const handleMarkAllRead = async () => {
 
 
   return (
-    <header className="sticky top-0 z-[100] border-b border-slate-200/80 bg-white/90 backdrop-blur-xl">
+    <header className="sticky top-0 z-[100] border-b border-slate-200/80 bg-white/90 text-slate-900 backdrop-blur-xl dark:border-slate-800 dark:bg-slate-950/95 dark:text-white">
       <div className="mx-auto flex h-[74px] max-w-7xl items-center justify-between px-5 sm:px-6 lg:px-8">
 
         {/* Logo */}
@@ -213,7 +214,7 @@ const handleMarkAllRead = async () => {
           </div>
 
           <div>
-            <div className="text-xl font-extrabold tracking-tight text-slate-900">
+            <div className="text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">
               Home<span className="text-blue-600">AI</span>
             </div>
 
@@ -249,7 +250,7 @@ const handleMarkAllRead = async () => {
           >
             <FaRobot className="text-sm" />
             AI Assistant
-            <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-blue-600">
+            <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-blue-600 dark:bg-blue-900/40 dark:text-blue-300">
               AI
             </span>
           </Link>
@@ -288,7 +289,12 @@ const handleMarkAllRead = async () => {
 
         {/* Right Side */}
 
-        <div className="flex items-center gap-3">
+<div className="flex items-center gap-3">
+
+  {/* Appearance Toggle */}
+  <div className="hidden md:block">
+    <AppearanceToggle />
+  </div>
 
           {/* Notification */}
 
@@ -299,12 +305,12 @@ const handleMarkAllRead = async () => {
                 onClick={() =>
                   setShowNotifications(!showNotifications)
                 }
-                className="relative flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 hover:border-blue-200 hover:bg-blue-50 hover:text-blue-600"
+                className="relative flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 hover:border-blue-200 hover:bg-blue-50 hover:text-blue-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-blue-400"
               >
                 <FaBell />
 
                 {unreadCount > 0 && (
-                  <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white ring-2 ring-white">
+                  <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white ring-2 ring-white dark:bg-red-500">
                     {unreadCount > 9 ? "9+" : unreadCount}
                   </span>
                 )}
@@ -313,32 +319,32 @@ const handleMarkAllRead = async () => {
               {/* Notification dropdown */}
 
               <div
-  className={`absolute right-0 mt-3 w-[340px] origin-top-right overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl transition-all duration-200 ease-out ${
+  className={`absolute right-0 mt-3 w-[340px] origin-top-right overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900 shadow-2xl transition-all duration-200 ease-out ${
     showNotifications
       ? "translate-y-0 scale-100 opacity-100"
       : "pointer-events-none -translate-y-2 scale-95 opacity-0"
   }`}
 >
 
-                  <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
-                    <div>
-                      <h3 className="font-bold text-slate-900">
-                        Notifications
-                      </h3>
+                  <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4 dark:border-slate-700">
+  <div>
+    <h3 className="font-bold text-slate-900 dark:text-white">
+      Notifications
+    </h3>
 
-                      <p className="text-xs text-slate-400">
-                        Stay updated with your bookings
-                      </p>
-                    </div>
+    <p className="text-xs text-slate-400 dark:text-slate-400">
+      Stay updated with your bookings
+    </p>
+  </div>
 
-                    <span className="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-600">
-                      {unreadCount} unread
-                    </span>
+  <span className="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-600 dark:bg-blue-900/40 dark:text-blue-300">
+    {unreadCount} unread
+  </span>
 
                     {unreadCount > 0 && (
   <button
     onClick={handleMarkAllRead}
-    className="text-xs font-semibold text-blue-600 hover:text-blue-800"
+    className="text-xs font-semibold text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
   >
     Mark all as read
   </button>
@@ -351,11 +357,11 @@ const handleMarkAllRead = async () => {
                       <div className="px-5 py-10 text-center">
                         <FaBell className="mx-auto mb-3 text-2xl text-slate-300" />
 
-                        <p className="font-medium text-slate-600">
+                        <p className="font-medium text-slate-600 dark:text-slate-200">
                           No notifications
                         </p>
 
-                        <p className="mt-1 text-sm text-slate-400">
+                        <p className="mt-1 text-sm text-slate-400 dark:text-slate-400">
                           You're all caught up.
                         </p>
                       </div>
@@ -368,11 +374,11 @@ const handleMarkAllRead = async () => {
                               notification.id
                             )
                           }
-                          className={`cursor-pointer border-b border-slate-100 px-5 py-4 transition hover:bg-slate-50 ${
-                            notification.is_read
-                              ? "bg-white"
-                              : "bg-blue-50/60"
-                          }`}
+                         className={`cursor-pointer border-b border-slate-100 px-5 py-4 transition hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800 ${
+  notification.is_read
+    ? "bg-white dark:bg-slate-900"
+    : "bg-blue-50/60 dark:bg-blue-950/40"
+}`}
                         >
                           <div className="flex gap-3">
 
@@ -381,11 +387,11 @@ const handleMarkAllRead = async () => {
                             </div>
 
                             <div>
-                              <h4 className="text-sm font-bold text-slate-800">
+                              <h4 className="text-sm font-bold text-slate-800 dark:text-white">
                                 {notification.title}
                               </h4>
 
-                              <p className="mt-1 text-xs leading-5 text-slate-500">
+                              <p className="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">
                                 {notification.message}
                               </p>
                             </div>
@@ -420,14 +426,14 @@ const handleMarkAllRead = async () => {
     </button>
 
     <div
-  className={`absolute right-0 mt-3 w-72 origin-top-right overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl transition-all duration-200 ease-out ${
+  className={`absolute right-0 mt-3 w-72 origin-top-right overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900 shadow-2xl transition-all duration-200 ease-out ${
     showAccountMenu
       ? "translate-y-0 scale-100 opacity-100"
       : "pointer-events-none -translate-y-2 scale-95 opacity-0"
   }`}
 >
 
-        <div className="border-b border-slate-100 bg-slate-50 px-5 py-4">
+        <div className="border-b border-slate-100 bg-slate-50 dark:bg-slate-800 px-5 py-4">
           <div className="flex items-center gap-3">
             {profileImage ? (
               <img
@@ -440,10 +446,10 @@ const handleMarkAllRead = async () => {
             )}
 
             <div className="min-w-0">
-              <p className="truncate font-bold text-slate-900">
+              <p className="truncate font-bold text-slate-900 dark:text-white">
                 {fullName || "HomeAI User"}
               </p>
-              <p className="truncate text-xs text-slate-500">
+              <p className="truncate text-xs text-slate-500 dark:text-slate-400">
                 {email || ""}
               </p>
               <p className="mt-1 text-xs font-semibold capitalize text-blue-600">
@@ -454,15 +460,15 @@ const handleMarkAllRead = async () => {
         </div>
 
         <div className="py-2">
-          <Link to="/profile" className="block px-5 py-3 text-sm text-slate-700 hover:bg-blue-50">
+          <Link to="/profile" className="block px-5 py-3 text-sm text-slate-700 hover:bg-blue-50 dark:text-slate-200 dark:hover:bg-slate-800">
             My Profile
           </Link>
 
-          <Link to="/my-bookings" className="block px-5 py-3 text-sm text-slate-700 hover:bg-blue-50">
+          <Link to="/my-bookings" className="block px-5 py-3 text-sm text-slate-700 hover:bg-blue-50 dark:text-slate-200 dark:hover:bg-slate-800">
             My Bookings
           </Link>
 
-          <Link to="/help-support" className="block px-5 py-3 text-sm text-slate-700 hover:bg-blue-50">
+          <Link to="/help-support" className="block px-5 py-3 text-sm text-slate-700 hover:bg-blue-50 dark:text-slate-200 dark:hover:bg-slate-800">
             Help & Support
           </Link>
 
@@ -473,7 +479,7 @@ const handleMarkAllRead = async () => {
               setShowAccountMenu(false);
               logout();
             }}
-            className="w-full px-5 py-3 text-left text-sm font-semibold text-red-600 hover:bg-red-50"
+            className="w-full px-5 py-3 text-left text-sm font-semibold text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40"
           >
             Logout
           </button>
@@ -510,7 +516,7 @@ const handleMarkAllRead = async () => {
 
           <button
             onClick={() => setMobileMenu(!mobileMenu)}
-            className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-slate-700 lg:hidden"
+            className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-slate-700 dark:border-slate-700 dark:text-slate-200 lg:hidden"
           >
             {mobileMenu ? <FaTimes /> : <FaBars />}
           </button>
@@ -521,7 +527,7 @@ const handleMarkAllRead = async () => {
       {/* Mobile Navigation */}
 
       <div
-  className={`overflow-hidden bg-white px-5 shadow-xl transition-all duration-300 ease-in-out lg:hidden ${
+  className={`overflow-hidden bg-white px-5 shadow-xl transition-all duration-300 ease-in-out dark:bg-slate-900 lg:hidden ${
     mobileMenu
       ? "max-h-[600px] translate-y-0 border-t border-slate-100 py-5 opacity-100"
       : "pointer-events-none max-h-0 -translate-y-2 border-transparent py-0 opacity-0"
@@ -532,29 +538,22 @@ const handleMarkAllRead = async () => {
 
             <Link
               to="/"
-              className="rounded-xl px-4 py-3 font-medium text-slate-700 hover:bg-blue-50 hover:text-blue-600"
+              className="rounded-xl px-4 py-3 font-medium text-slate-700 hover:bg-blue-50 hover:text-blue-600 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-blue-400"
             >
               🏠 Home
             </Link>
 
             <Link
               to="/services"
-              className="rounded-xl px-4 py-3 font-medium text-slate-700 hover:bg-blue-50 hover:text-blue-600"
+              className="rounded-xl px-4 py-3 font-medium text-slate-700 hover:bg-blue-50 hover:text-blue-600 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-blue-400"
             >
               🛠️ Services
             </Link>
 
-            {/* <Link
-              to="/assistant"
-              className="rounded-xl px-4 py-3 font-medium text-slate-700 hover:bg-blue-50 hover:text-blue-600"
-            >
-              🤖 AI Assistant
-            </Link> */}
-
             {token && (
               <Link
                 to="/my-bookings"
-                className="rounded-xl px-4 py-3 font-medium text-slate-700 hover:bg-blue-50 hover:text-blue-600"
+                className="rounded-xl px-4 py-3 font-medium text-slate-700 hover:bg-blue-50 hover:text-blue-600 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-blue-400"
               >
                 📋 My Bookings
               </Link>
@@ -563,7 +562,7 @@ const handleMarkAllRead = async () => {
             {token && role === "provider" && (
               <Link
                 to="/provider-dashboard"
-                className="rounded-xl px-4 py-3 font-medium text-slate-700 hover:bg-blue-50 hover:text-blue-600"
+                className="rounded-xl px-4 py-3 font-medium text-slate-700 hover:bg-blue-50 hover:text-blue-600 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-blue-400"
               >
                 👨‍🔧 Provider Dashboard
               </Link>
@@ -572,7 +571,7 @@ const handleMarkAllRead = async () => {
 {token && ["admin", "owner"].includes(role) && (
   <Link
     to="/admin"
-    className="rounded-xl px-4 py-3 font-medium text-slate-700 hover:bg-blue-50 hover:text-blue-600"
+    className="rounded-xl px-4 py-3 font-medium text-slate-700 hover:bg-blue-50 hover:text-blue-600 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-blue-400"
   >
     ⚙️ Admin Dashboard
   </Link>
@@ -581,7 +580,7 @@ const handleMarkAllRead = async () => {
 {token && role === "owner" && (
   <Link
     to="/owner/team"
-    className="rounded-xl px-4 py-3 font-medium text-slate-700 hover:bg-blue-50 hover:text-blue-600"
+    className="rounded-xl px-4 py-3 font-medium text-slate-700 hover:bg-blue-50 hover:text-blue-600 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-blue-400"
   >
     👑 Owner Management
   </Link>
@@ -594,7 +593,7 @@ const handleMarkAllRead = async () => {
 
                   <Link
                     to="/login"
-                    className="rounded-xl border border-slate-200 px-4 py-3 text-center font-semibold text-slate-700"
+                    className="rounded-xl border border-slate-200 px-4 py-3 text-center font-semibold text-slate-700 dark:border-slate-700 dark:text-slate-200"
                   >
                     Login
                   </Link>

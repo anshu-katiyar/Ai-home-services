@@ -346,8 +346,8 @@ const handleVerifyMobileOTP = async () => {
 
     if (loading) {
         return (
-            <div className="flex min-h-screen items-center justify-center bg-slate-50">
-                <div className="text-sm font-medium text-slate-500">
+            <div className="flex min-h-screen items-center justify-center bg-slate-50 dark:bg-slate-800">
+                <div className="text-sm font-medium text-slate-500 dark:text-slate-400 dark:text-slate-500">
                     Loading your account...
                 </div>
             </div>
@@ -356,14 +356,14 @@ const handleVerifyMobileOTP = async () => {
 
     if (!profile) {
         return (
-            <div className="min-h-screen bg-slate-50 p-8 text-red-600">
+            <div className="min-h-screen bg-slate-50 dark:bg-slate-800 p-8 text-red-600">
                 {error || "Unable to load account"}
             </div>
         );
     }
 
     return (
-        <div className="min-h-screen bg-[#f7f8fa] px-4 py-10 sm:px-6">
+        <div className="min-h-screen bg-[#f7f8fa] dark:bg-slate-950 px-4 py-10 sm:px-6">
             <div className="mx-auto max-w-7xl">
 
                 {/* Header */}
@@ -371,23 +371,23 @@ const handleVerifyMobileOTP = async () => {
                     <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-blue-600">
                         HOMEAI ACCOUNT
                     </p>
-                    <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+                    <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
                         My Account
                     </h1>
-                    <p className="mt-2 text-slate-500">
+                    <p className="mt-2 text-slate-500 dark:text-slate-400 dark:text-slate-500">
                         Manage your profile and saved addresses.
                     </p>
                 </div>
 
                 {/* Alerts */}
                 {message && (
-                    <div className="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
+                    <div className="mb-5 rounded-xl border border-emerald-200 dark:border-emerald-900 bg-emerald-50 dark:bg-emerald-950/30 px-4 py-3 text-sm text-emerald-700 dark:text-emerald-300">
                         {message}
                     </div>
                 )}
 
                 {error && (
-                    <div className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                    <div className="mb-5 rounded-xl border border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-950/30 px-4 py-3 text-sm text-red-700 dark:text-red-300">
                         {error}
                     </div>
                 )}
@@ -395,13 +395,13 @@ const handleVerifyMobileOTP = async () => {
                 <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
 
                     {/* Premium Account Sidebar */}
-                    <aside className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm lg:sticky lg:top-24">
+                    <aside className="rounded-3xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-6 shadow-sm lg:sticky lg:top-24">
                         <div className="mb-7 text-center">
                             {profile.profile_image_url ? (
                                 <img
                                     src={profile.profile_image_url}
                                     alt="Profile"
-                                    className="mx-auto h-24 w-24 rounded-full border-4 border-slate-100 object-cover shadow-md"
+                                    className="mx-auto h-24 w-24 rounded-full border-4 border-slate-100 dark:border-slate-700 object-cover shadow-md"
                                 />
                             ) : (
                                 <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-indigo-700 text-3xl font-bold text-white shadow-md">
@@ -409,19 +409,19 @@ const handleVerifyMobileOTP = async () => {
                                 </div>
                             )}
 
-                            <h2 className="mt-4 text-lg font-bold text-slate-900">
+                            <h2 className="mt-4 text-lg font-bold text-slate-900 dark:text-white">
                                 {profile.full_name}
                             </h2>
-                            <p className="mt-1 break-all text-xs text-slate-500">
+                            <p className="mt-1 break-all text-xs text-slate-500 dark:text-slate-400 dark:text-slate-500">
                                 {profile.email}
                             </p>
-                            <span className="mt-3 inline-flex rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold capitalize text-blue-700">
+                            <span className="mt-3 inline-flex rounded-full bg-blue-50 dark:bg-blue-950/40 px-3 py-1 text-xs font-semibold capitalize text-blue-700 dark:text-blue-300">
                                 {profile.role} account
                             </span>
                         </div>
 
-                        <div className="mb-4 border-t border-slate-100 pt-5">
-                            <p className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-400">
+                        <div className="mb-4 border-t border-slate-100 dark:border-slate-700 pt-5">
+                            <p className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
                                 ACCOUNT MENU
                             </p>
 
@@ -443,7 +443,7 @@ const handleVerifyMobileOTP = async () => {
                                     className={`mb-2 flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-semibold transition ${
                                         activeSection === item.id
                                             ? "bg-blue-600 text-white shadow-md shadow-blue-100"
-                                            : "text-slate-600 hover:bg-slate-50 hover:text-blue-700"
+                                            : "text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:bg-slate-800 dark:hover:bg-slate-800 hover:text-blue-700 dark:text-blue-300"
                                     }`}
                                 >
                                     <item.icon className="h-4 w-4 shrink-0" />
@@ -452,8 +452,8 @@ const handleVerifyMobileOTP = async () => {
                             ))}
                         </div>
 
-                        <div className="border-t border-slate-100 pt-4">
-                            <p className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-400">
+                        <div className="border-t border-slate-100 dark:border-slate-700 pt-4">
+                            <p className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
                                 MORE
                             </p>
 
@@ -467,7 +467,7 @@ const handleVerifyMobileOTP = async () => {
                                     key={item.label}
                                     type="button"
                                     onClick={() => navigate(item.path)}
-                                    className="mb-2 flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-semibold text-slate-600 transition hover:bg-slate-50 hover:text-blue-700"
+                                    className="mb-2 flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-semibold text-slate-600 dark:text-slate-300 transition hover:bg-slate-50 dark:bg-slate-800 dark:hover:bg-slate-800 hover:text-blue-700 dark:text-blue-300"
                                 >
                                     <item.icon className="h-4 w-4 shrink-0" />
                                     {item.label}
@@ -477,7 +477,7 @@ const handleVerifyMobileOTP = async () => {
                             <button
                                 type="button"
                                 onClick={() => setMessage("Notifications are available from the bell icon in the top navigation.")}
-                                className="mb-2 flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-semibold text-slate-600 transition hover:bg-slate-50 hover:text-blue-700"
+                                className="mb-2 flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-semibold text-slate-600 dark:text-slate-300 transition hover:bg-slate-50 dark:bg-slate-800 dark:hover:bg-slate-800 hover:text-blue-700 dark:text-blue-300"
                             >
                                 <FaBell className="h-4 w-4 shrink-0" />
                                 Notifications
@@ -489,7 +489,7 @@ const handleVerifyMobileOTP = async () => {
                                     logout();
                                     navigate("/login", { replace: true });
                                 }}
-                                className="mt-3 flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-semibold text-red-600 transition hover:bg-red-50"
+                                className="mt-3 flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-semibold text-red-600 transition hover:bg-red-50 dark:bg-red-950/30"
                             >
                                 <FaSignOutAlt className="h-4 w-4 shrink-0" />
                                 Logout
@@ -498,7 +498,7 @@ const handleVerifyMobileOTP = async () => {
                     </aside>
 
                     <main className="min-w-0 space-y-6">                {/* Profile Card */}
-                <section className="mb-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+                <section className="mb-8 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-6 shadow-sm sm:p-8">
                     <div className="mb-7 flex items-center gap-4">
                         <div className="relative shrink-0">
     {profile.profile_image_url ? (
@@ -532,10 +532,10 @@ const handleVerifyMobileOTP = async () => {
 </div>
 
                         <div>
-                            <h2 className="text-xl font-bold text-slate-900">
+                            <h2 className="text-xl font-bold text-slate-900 dark:text-white">
                                 {profile.full_name}
                             </h2>
-                            <p className="mt-1 text-sm capitalize text-slate-500">
+                            <p className="mt-1 text-sm capitalize text-slate-500 dark:text-slate-400 dark:text-slate-500">
                                 {profile.role} account
                             </p>
                         </div>
@@ -544,7 +544,7 @@ const handleVerifyMobileOTP = async () => {
                     <form onSubmit={handleSave} className="space-y-5">
                         <div className="grid gap-5 sm:grid-cols-2">
                             <div>
-                                <label className="mb-2 block text-sm font-semibold text-slate-700">
+                                <label className="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-200">
                                     Full Name
                                 </label>
                                 <input
@@ -554,24 +554,24 @@ const handleVerifyMobileOTP = async () => {
                                     required
                                     minLength={2}
                                     maxLength={100}
-                                    className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-50"
+                                    className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-50 dark:focus:ring-blue-900/30"
                                 />
                             </div>
 
                             <div>
-                                <label className="mb-2 block text-sm font-semibold text-slate-700">
+                                <label className="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-200">
                                     Email Address
                                 </label>
                                 <input
                                     type="email"
                                     value={profile.email || ""}
                                     disabled
-                                    className="w-full rounded-xl border border-slate-200 bg-slate-100 px-4 py-3 text-slate-500"
+                                    className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 px-4 py-3 text-slate-500 dark:text-slate-300 dark:text-slate-500"
                                 />
                             </div>
 
                             <div>
-                                <label className="mb-2 block text-sm font-semibold text-slate-700">
+                                <label className="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-200">
                                     Mobile Number
                                 </label>
                                 <input
@@ -581,7 +581,7 @@ const handleVerifyMobileOTP = async () => {
                                     maxLength={10}
                                     pattern="[6-9][0-9]{9}"
                                     placeholder="10-digit mobile number"
-                                    className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-50"
+                                    className="w-full rounded-xl border border-slate-200 dark:border-slate-700 px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-50 dark:focus:ring-blue-900/30"
                                 />
                                 {profile.mobile_verified ? (
     <p className="mt-2 text-sm font-semibold text-emerald-600">
@@ -590,7 +590,7 @@ const handleVerifyMobileOTP = async () => {
 ) : (
     <div className="mt-3 space-y-3">
 
-        <p className="text-xs text-amber-600">
+        <p className="text-xs text-amber-600 dark:text-amber-400">
             Mobile number is optional. Verify it to enable
             verified contact features.
         </p>
@@ -616,7 +616,7 @@ const handleVerifyMobileOTP = async () => {
                         setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))
                     }
                     maxLength={6}
-                    className="w-full rounded-xl border px-4 py-3"
+                    className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                 />
 
                 <button
@@ -646,15 +646,15 @@ const handleVerifyMobileOTP = async () => {
                 </section>
 
                 {/* Password & Security */}
-                <section className="mb-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+                <section className="mb-8 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-6 shadow-sm sm:p-8">
                     <div className="mb-6">
                         <p className="text-xs font-semibold uppercase tracking-[0.15em] text-blue-600">
                             ACCOUNT SECURITY
                         </p>
-                        <h2 className="mt-1 text-2xl font-bold text-slate-900">
+                        <h2 className="mt-1 text-2xl font-bold text-slate-900 dark:text-white">
                             Password & Security
                         </h2>
-                        <p className="mt-1 text-sm text-slate-500">
+                        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400 dark:text-slate-500">
                             Keep your HomeAI account secure with a strong password.
                         </p>
                     </div>
@@ -681,7 +681,7 @@ const handleVerifyMobileOTP = async () => {
                             }
                         ].map((field) => (
                             <div key={field.name}>
-                                <label className="mb-2 block text-sm font-semibold text-slate-700">
+                                <label className="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-200">
                                     {field.label}
                                 </label>
 
@@ -700,13 +700,13 @@ const handleVerifyMobileOTP = async () => {
                                         maxLength={72}
                                         autoComplete="off"
                                         placeholder={`Enter ${field.label.toLowerCase()}`}
-                                        className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 pr-14 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-50"
+                                        className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-3 pr-14 text-slate-900 dark:text-white outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-50 dark:focus:ring-blue-900/30"
                                     />
 
                                     <button
                                         type="button"
                                         onClick={field.toggle}
-                                        className="absolute inset-y-0 right-3 text-sm font-medium text-slate-500 hover:text-blue-600"
+                                        className="absolute inset-y-0 right-3 text-sm font-medium text-slate-500 dark:text-slate-400 dark:text-slate-500 hover:text-blue-600"
                                         aria-label={field.visible ? "Hide password" : "Show password"}
                                     >
                                         {field.visible ? "Hide" : "Show"}
@@ -715,7 +715,7 @@ const handleVerifyMobileOTP = async () => {
                             </div>
                         ))}
 
-                        <p className="text-xs text-slate-500">
+                        <p className="text-xs text-slate-500 dark:text-slate-400 dark:text-slate-500">
                             Password must contain at least 8 characters. Your current password is verified securely and cannot be viewed.
                         </p>
 
@@ -729,16 +729,16 @@ const handleVerifyMobileOTP = async () => {
                     </form>
                 </section>
                 {/* Address Section */}
-                <section id="saved-addresses" className="scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+                <section id="saved-addresses" className="scroll-mt-24 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-6 shadow-sm sm:p-8">
                     <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
                         <div>
                             <p className="text-xs font-semibold uppercase tracking-[0.15em] text-blue-600">
                                 DELIVERY DETAILS
                             </p>
-                            <h2 className="mt-1 text-2xl font-bold text-slate-900">
+                            <h2 className="mt-1 text-2xl font-bold text-slate-900 dark:text-white">
                                 Saved Addresses
                             </h2>
-                            <p className="mt-1 text-sm text-slate-500">
+                            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400 dark:text-slate-500">
                                 Manage the addresses connected to your account.
                             </p>
                         </div>
@@ -758,10 +758,10 @@ const handleVerifyMobileOTP = async () => {
                     {showAddressForm && (
                         <form
                             onSubmit={handleAddressSubmit}
-                            className="mb-8 rounded-2xl border border-slate-200 bg-slate-50 p-5 sm:p-6"
+                            className="mb-8 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-5 sm:p-6"
                         >
                             <div className="mb-5 flex items-center justify-between">
-                                <h3 className="text-lg font-bold text-slate-900">
+                                <h3 className="text-lg font-bold text-slate-900 dark:text-white">
                                     {editingId ? "Edit Address" : "Add New Address"}
                                 </h3>
 
@@ -771,7 +771,7 @@ const handleVerifyMobileOTP = async () => {
                                         setShowAddressForm(false);
                                         setEditingId(null);
                                     }}
-                                    className="text-sm font-medium text-slate-500 hover:text-red-600"
+                                    className="text-sm font-medium text-slate-500 dark:text-slate-400 dark:text-slate-500 hover:text-red-600"
                                 >
                                     Cancel
                                 </button>
@@ -779,14 +779,14 @@ const handleVerifyMobileOTP = async () => {
 
                             <div className="grid gap-4 sm:grid-cols-2">
                                 <div>
-                                    <label className="mb-2 block text-sm font-medium text-slate-700">
+                                    <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-200">
                                         Address Type
                                     </label>
                                     <select
                                         name="label"
                                         value={addressForm.label}
                                         onChange={handleAddressChange}
-                                        className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none focus:border-blue-500"
+                                        className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-3 text-slate-900 dark:text-white outline-none focus:border-blue-500"
                                     >
                                         <option value="Home">Home</option>
                                         <option value="Office">Office</option>
@@ -795,7 +795,7 @@ const handleVerifyMobileOTP = async () => {
                                 </div>
 
                                 <div>
-                                    <label className="mb-2 block text-sm font-medium text-slate-700">
+                                    <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-200">
                                         Receiver Name
                                     </label>
                                     <input
@@ -806,12 +806,12 @@ const handleVerifyMobileOTP = async () => {
                                         minLength={2}
                                         maxLength={100}
                                         placeholder="Full name"
-                                        className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none focus:border-blue-500"
+                                        className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-3 text-slate-900 dark:text-white outline-none focus:border-blue-500"
                                     />
                                 </div>
 
                                 <div>
-                                    <label className="mb-2 block text-sm font-medium text-slate-700">
+                                    <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-200">
                                         Mobile Number
                                     </label>
                                     <input
@@ -823,12 +823,12 @@ const handleVerifyMobileOTP = async () => {
                                         pattern="[6-9][0-9]{9}"
                                         maxLength={10}
                                         placeholder="10-digit mobile number"
-                                        className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none focus:border-blue-500"
+                                        className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-3 text-slate-900 dark:text-white outline-none focus:border-blue-500"
                                     />
                                 </div>
 
                                 <div>
-                                    <label className="mb-2 block text-sm font-medium text-slate-700">
+                                    <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-200">
                                         PIN Code
                                     </label>
                                     <input
@@ -839,12 +839,12 @@ const handleVerifyMobileOTP = async () => {
                                         pattern="[0-9]{6}"
                                         maxLength={6}
                                         placeholder="6-digit PIN code"
-                                        className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none focus:border-blue-500"
+                                        className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-3 text-slate-900 dark:text-white outline-none focus:border-blue-500"
                                     />
                                 </div>
 
                                 <div className="sm:col-span-2">
-                                    <label className="mb-2 block text-sm font-medium text-slate-700">
+                                    <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-200">
                                         Complete Address
                                     </label>
                                     <textarea
@@ -856,12 +856,12 @@ const handleVerifyMobileOTP = async () => {
                                         maxLength={250}
                                         rows={3}
                                         placeholder="House number, street, area..."
-                                        className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none focus:border-blue-500"
+                                        className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-3 text-slate-900 dark:text-white outline-none focus:border-blue-500"
                                     />
                                 </div>
 
                                 <div>
-                                    <label className="mb-2 block text-sm font-medium text-slate-700">
+                                    <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-200">
                                         Landmark (Optional)
                                     </label>
                                     <input
@@ -870,12 +870,12 @@ const handleVerifyMobileOTP = async () => {
                                         onChange={handleAddressChange}
                                         maxLength={150}
                                         placeholder="Near school, hospital..."
-                                        className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none focus:border-blue-500"
+                                        className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-3 text-slate-900 dark:text-white outline-none focus:border-blue-500"
                                     />
                                 </div>
 
                                 <div>
-                                    <label className="mb-2 block text-sm font-medium text-slate-700">
+                                    <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-200">
                                         City
                                     </label>
                                     <input
@@ -886,12 +886,12 @@ const handleVerifyMobileOTP = async () => {
                                         minLength={2}
                                         maxLength={100}
                                         placeholder="City"
-                                        className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none focus:border-blue-500"
+                                        className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-3 text-slate-900 dark:text-white outline-none focus:border-blue-500"
                                     />
                                 </div>
 
                                 <div className="sm:col-span-2">
-                                    <label className="mb-2 block text-sm font-medium text-slate-700">
+                                    <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-200">
                                         State
                                     </label>
                                     <input
@@ -902,12 +902,12 @@ const handleVerifyMobileOTP = async () => {
                                         minLength={2}
                                         maxLength={100}
                                         placeholder="State"
-                                        className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none focus:border-blue-500"
+                                        className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-3 text-slate-900 dark:text-white outline-none focus:border-blue-500"
                                     />
                                 </div>
                             </div>
 
-                            <label className="mt-5 flex cursor-pointer items-center gap-3 text-sm text-slate-700">
+                            <label className="mt-5 flex cursor-pointer items-center gap-3 text-sm text-slate-700 dark:text-slate-200">
                                 <input
                                     type="checkbox"
                                     name="is_default"
@@ -934,12 +934,12 @@ const handleVerifyMobileOTP = async () => {
 
                     {/* Address List */}
                     {addresses.length === 0 ? (
-                        <div className="rounded-2xl border border-dashed border-slate-300 px-5 py-12 text-center">
+                        <div className="rounded-2xl border border-dashed border-slate-300 dark:border-slate-600 px-5 py-12 text-center">
                             <div className="mb-3 text-4xl">âŒ–</div>
-                            <h3 className="font-semibold text-slate-900">
+                            <h3 className="font-semibold text-slate-900 dark:text-white">
                                 No saved addresses yet
                             </h3>
-                            <p className="mt-2 text-sm text-slate-500">
+                            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400 dark:text-slate-500">
                                 Add your home or office address to manage your details.
                             </p>
                             {!showAddressForm && (
@@ -959,41 +959,41 @@ const handleVerifyMobileOTP = async () => {
                                     key={address.id}
                                     className={`rounded-2xl border p-5 transition ${
                                         address.is_default
-                                            ? "border-blue-300 bg-blue-50/40"
-                                            : "border-slate-200 bg-white hover:border-slate-300"
+                                            ? "border-blue-300 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/40/40"
+                                            : "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-slate-300 dark:border-slate-600 dark:hover:border-slate-600"
                                     }`}
                                 >
                                     <div className="mb-4 flex items-center justify-between gap-3">
                                         <div className="flex items-center gap-2">
-                                            <span className="rounded-lg bg-slate-100 px-3 py-1.5 text-sm font-semibold text-slate-700">
+                                            <span className="rounded-lg bg-slate-100 dark:bg-slate-800 px-3 py-1.5 text-sm font-semibold text-slate-700 dark:text-slate-200">
                                                 {address.label}
                                             </span>
                                             {address.is_default && (
-                                                <span className="text-xs font-semibold text-blue-700">
+                                                <span className="text-xs font-semibold text-blue-700 dark:text-blue-300">
                                                     DEFAULT
                                                 </span>
                                             )}
                                         </div>
-                                        <span className="text-lg text-slate-400">
+                                        <span className="text-lg text-slate-400 dark:text-slate-500">
                                             {address.label === "Home" ? "âŒ‚" : address.label === "Office" ? "â–¤" : "âŒ–"}
                                         </span>
                                     </div>
 
-                                    <h3 className="font-bold text-slate-900">
+                                    <h3 className="font-bold text-slate-900 dark:text-white">
                                         {address.receiver_name}
                                     </h3>
-                                    <p className="mt-1 text-sm text-slate-600">
+                                    <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
                                         {address.phone}
                                     </p>
 
-                                    <p className="mt-3 text-sm leading-6 text-slate-600">
+                                    <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">
                                         {address.address_line}
                                         {address.landmark && `, ${address.landmark}`}
                                         <br />
                                         {address.city}, {address.state} - {address.postal_code}
                                     </p>
 
-                                    <div className="mt-5 flex flex-wrap gap-3 border-t border-slate-200 pt-4">
+                                    <div className="mt-5 flex flex-wrap gap-3 border-t border-slate-200 dark:border-slate-700 pt-4">
                                         <button
                                             type="button"
                                             onClick={() => openEditAddress(address)}
@@ -1014,7 +1014,7 @@ const handleVerifyMobileOTP = async () => {
                                             <button
                                                 type="button"
                                                 onClick={() => handleSetDefault(address.id)}
-                                                className="text-sm font-semibold text-slate-700 hover:text-blue-700"
+                                                className="text-sm font-semibold text-slate-700 dark:text-slate-200 hover:text-blue-700 dark:text-blue-300"
                                             >
                                                 Set Default
                                             </button>
@@ -1029,7 +1029,7 @@ const handleVerifyMobileOTP = async () => {
                     </main>
                 </div>
 
-                <p className="mt-6 text-center text-xs text-slate-400">
+                <p className="mt-6 text-center text-xs text-slate-400 dark:text-slate-500">
                     Your HomeAI account information is managed securely.
                 </p>
             </div>

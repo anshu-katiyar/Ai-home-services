@@ -300,11 +300,6 @@ const handleVerifyOtp = async (bookingId) => {
             [bookingId]: ""
         }));
 
-        setGeneratedOtps((prev) => ({
-            ...prev,
-            [bookingId]: ""
-        }));
-
         await loadBookings();
 
     } catch (error) {
@@ -415,28 +410,28 @@ const startLiveTracking = (bookingId) => {
 
     return (
 
-        <div className="max-w-6xl mx-auto p-8">
+        <div className="mx-auto min-h-screen max-w-6xl bg-slate-50 p-4 text-slate-900 transition-colors duration-300 dark:bg-slate-950 dark:text-slate-100 sm:p-8">
 
-            <h1 className="text-4xl font-bold mb-8">
+            <h1 className="mb-8 text-4xl font-bold text-slate-900 dark:text-white">
                 Provider Dashboard
             </h1>
 
              {/* Provider Profile Management */}
 
-        <section className="bg-white shadow rounded-xl p-6 mb-8">
-            <h2 className="text-2xl font-bold mb-4">
+        <section className="mb-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-900">
+            <h2 className="mb-4 text-2xl font-bold text-slate-900 dark:text-white">
                 My Service Profile
             </h2>
 
             {profileLoading ? (
-                <p>Loading profile...</p>
+                <p className="text-slate-500 dark:text-slate-400">Loading profile...</p>
             ) : (
                 <>
-                    <p className="mb-1">
+                    <p className="mb-1 text-slate-700 dark:text-slate-300">
                         <strong>Name:</strong> {profile.full_name}
                     </p>
 
-                    <p className="mb-4">
+                    <p className="mb-4 text-slate-700 dark:text-slate-300">
                         <strong>Email:</strong> {profile.email}
                     </p>
 
@@ -447,26 +442,26 @@ const startLiveTracking = (bookingId) => {
                             {profile.verification_status}
                         </span>
 
-                        <p className="text-sm text-gray-600 mt-1">
+                        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
                             Availability:{" "}
                             {profile.is_available ? "Available" : "Unavailable"}
                         </p>
                     </div>
 
                     {profileError && (
-                        <p className="bg-red-50 text-red-700 p-3 rounded mb-4">
+                        <p className="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">
                             {profileError}
                         </p>
                     )}
 
                     {profileMessage && (
-                        <p className="bg-green-50 text-green-700 p-3 rounded mb-4">
+                        <p className="mb-4 rounded-lg border border-green-200 bg-green-50 p-3 text-green-700 dark:border-green-900 dark:bg-green-950/40 dark:text-green-300">
                             {profileMessage}
                         </p>
                     )}
 
                     <form onSubmit={saveProfile}>
-                        <h3 className="font-semibold mb-3">
+                        <h3 className="mb-3 font-semibold text-slate-800 dark:text-slate-200">
                             Select Service Categories
                         </h3>
 
@@ -482,7 +477,7 @@ const startLiveTracking = (bookingId) => {
                             ].map((category) => (
                                 <label
                                     key={category}
-                                    className="flex items-center gap-2 border rounded p-3 cursor-pointer"
+                                    className="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 p-3 text-slate-700 transition hover:border-blue-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                                 >
                                     <input
                                         type="checkbox"
@@ -497,7 +492,7 @@ const startLiveTracking = (bookingId) => {
                             ))}
                         </div>
 
-                        <h3 className="font-semibold mb-3">
+                        <h3 className="mb-3 font-semibold text-slate-800 dark:text-slate-200">
                             Add Your Skills
                         </h3>
 
@@ -508,13 +503,13 @@ const startLiveTracking = (bookingId) => {
                                 onChange={(event) => setNewSkill(event.target.value)}
                                 placeholder="Example: pipe repair"
                                 maxLength={80}
-                                className="border rounded p-3 flex-1 min-w-0"
+                                className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white p-3 text-slate-900 outline-none focus:border-blue-500 dark:border-slate-600 dark:bg-slate-800 dark:text-white dark:placeholder:text-slate-400"
                             />
 
                             <button
                                 type="button"
                                 onClick={addSkill}
-                                className="bg-gray-800 text-white rounded px-4"
+                                className="rounded-lg bg-slate-800 px-4 text-white transition hover:bg-slate-700 dark:bg-slate-700 dark:hover:bg-slate-600"
                             >
                                 Add
                             </button>
@@ -524,7 +519,7 @@ const startLiveTracking = (bookingId) => {
                             {profile.skills.map((skill) => (
                                 <span
                                     key={skill}
-                                    className="bg-blue-100 text-blue-800 px-3 py-2 rounded-full flex items-center gap-2"
+                                    className="flex items-center gap-2 rounded-full border border-blue-200 bg-blue-100 px-3 py-2 text-blue-800 dark:border-blue-900 dark:bg-blue-950/60 dark:text-blue-300"
                                 >
                                     {skill}
 
@@ -539,7 +534,7 @@ const startLiveTracking = (bookingId) => {
                             ))}
                         </div>
 
-                        <label className="block font-semibold mb-2">
+                        <label className="mb-2 block font-semibold text-slate-700 dark:text-slate-300">
                             Experience (Years)
                         </label>
 
@@ -554,14 +549,14 @@ const startLiveTracking = (bookingId) => {
                                     experience_years: event.target.value
                                 }))
                             }
-                            className="border rounded p-3 w-full sm:w-48 mb-6"
+                            className="mb-6 w-full rounded-lg border border-slate-300 bg-white p-3 text-slate-900 outline-none focus:border-blue-500 dark:border-slate-600 dark:bg-slate-800 dark:text-white sm:w-48"
                         />
 
                         <div>
                             <button
                                 type="submit"
                                 disabled={profileSaving}
-                                className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg disabled:opacity-50"
+                                className="rounded-lg bg-blue-600 px-6 py-3 font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
                             >
                                 {profileSaving ? "Saving..." : "Save Profile"}
                             </button>
@@ -587,9 +582,9 @@ const startLiveTracking = (bookingId) => {
             {
                 bookings.length === 0 ? (
 
-                    <div className="bg-white shadow rounded-lg p-6 text-center">
+                    <div className="rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-sm dark:border-slate-700 dark:bg-slate-900">
 
-                        <h2 className="text-xl font-semibold">
+                        <h2 className="text-xl font-semibold text-slate-900 dark:text-white">
                             No Bookings Assigned
                         </h2>
 
@@ -605,11 +600,11 @@ const startLiveTracking = (bookingId) => {
 
         <div
             key={booking.id}
-            className="bg-white shadow rounded-lg p-6 mb-5"
+            className="mb-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition-colors dark:border-slate-700 dark:bg-slate-900"
         >
 
                             <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-    <h2 className="text-xl font-bold">
+    <h2 className="text-xl font-bold text-slate-900 dark:text-white">
         Booking Details
     </h2>
 
@@ -626,27 +621,27 @@ const startLiveTracking = (bookingId) => {
     )}
 </div>
 
-                            <p>
+                            <p className="text-slate-700 dark:text-slate-300">
                                 <strong>Email:</strong> {booking.customer_email}
                             </p>
 
-                            <p>
+                            <p className="text-slate-700 dark:text-slate-300">
                                 <strong>Address:</strong> {booking.address}
                             </p>
 
-                            <p>
+                            <p className="text-slate-700 dark:text-slate-300">
                                 <strong>Latitude:</strong> {booking.latitude}
                             </p>
 
-                            <p>
+                            <p className="text-slate-700 dark:text-slate-300">
                                 <strong>Longitude:</strong> {booking.longitude}
                             </p>
 
-                            <p>
+                            <p className="text-slate-700 dark:text-slate-300">
                                 <strong>Date:</strong> {booking.booking_date}
                             </p>
 
-                            <p>
+                            <p className="text-slate-700 dark:text-slate-300">
                                 <strong>Time:</strong> {booking.booking_time}
                             </p>
 
@@ -686,7 +681,7 @@ const startLiveTracking = (bookingId) => {
             type="button"
             onClick={() => handleCallCheck(booking)}
             disabled={checkingCallId === booking.id}
-            className="bg-emerald-600 text-white px-5 py-2 rounded hover:bg-emerald-700 disabled:opacity-50"
+            className="rounded-lg bg-emerald-600 px-5 py-2 text-white transition hover:bg-emerald-700 disabled:opacity-50"
         >
             {checkingCallId === booking.id
                 ? "Checking..."
@@ -709,7 +704,7 @@ const startLiveTracking = (bookingId) => {
 
 <button
     onClick={() => handleNavigate(booking)}
-    className="mt-4 bg-indigo-600 text-white px-5 py-2 rounded hover:bg-indigo-700"
+    className="mt-4 rounded-lg bg-indigo-600 px-5 py-2 text-white transition hover:bg-indigo-700"
 >
     🧭 Navigate
 </button>
@@ -721,14 +716,14 @@ const startLiveTracking = (bookingId) => {
 
             <button
                 onClick={() => handleAccept(booking.id)}
-                className="bg-green-600 text-white px-5 py-2 rounded hover:bg-green-700"
+                className="rounded-lg bg-green-600 px-5 py-2 text-white transition hover:bg-green-700"
             >
                 Accept
             </button>
 
             <button
                 onClick={() => handleReject(booking.id)}
-                className="bg-red-600 text-white px-5 py-2 rounded hover:bg-red-700"
+                className="rounded-lg bg-red-600 px-5 py-2 text-white transition hover:bg-red-700"
             >
                 Reject
             </button>
@@ -750,7 +745,7 @@ const startLiveTracking = (bookingId) => {
     startLiveTracking(booking.id);
 
 }}
-            className="mt-4 bg-blue-600 text-white px-5 py-2 rounded hover:bg-blue-700"
+            className="mt-4 rounded-lg bg-blue-600 px-5 py-2 text-white transition hover:bg-blue-700"
         >
             On The Way
         </button>
@@ -780,7 +775,7 @@ const startLiveTracking = (bookingId) => {
                         }));
                     }}
                     placeholder="Enter customer 6-digit OTP"
-                    className="border rounded px-3 py-2"
+                    className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 outline-none focus:border-blue-500 dark:border-slate-600 dark:bg-slate-800 dark:text-white dark:placeholder:text-slate-400"
                 />
 
                 <button
@@ -790,7 +785,7 @@ const startLiveTracking = (bookingId) => {
                         !!otpLoading[booking.id] ||
                         (otpInputs[booking.id] || "").length !== 6
                     }
-                    className="bg-indigo-600 text-white px-5 py-2 rounded hover:bg-indigo-700 disabled:opacity-50"
+                    className="rounded-lg bg-indigo-600 px-5 py-2 text-white transition hover:bg-indigo-700 disabled:opacity-50"
                 >
                     Verify OTP
                 </button>
@@ -805,7 +800,7 @@ const startLiveTracking = (bookingId) => {
         <button
             type="button"
             onClick={() => handleComplete(booking.id)}
-            className="mt-4 bg-emerald-600 text-white px-5 py-2 rounded hover:bg-emerald-700"
+            className="mt-4 rounded-lg bg-emerald-600 px-5 py-2 text-white transition hover:bg-emerald-700"
         >
             Mark as Completed
         </button>

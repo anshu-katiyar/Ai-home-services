@@ -133,7 +133,7 @@ export default function Categories() {
   }, [paused]);
 
   return (
-    <section className="bg-[#F7F4EE] py-20 sm:py-24">
+    <section className="bg-[#F7F4EE] py-20 transition-colors dark:bg-slate-950 sm:py-24">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
 
         <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
@@ -142,14 +142,14 @@ export default function Categories() {
               What can we help with?
             </p>
 
-            <h2 className="mt-3 text-3xl font-black tracking-tight text-[#252825] sm:text-4xl">
+            <h2 className="mt-3 text-3xl font-black tracking-tight text-[#252825] dark:text-white sm:text-4xl">
               Care for every corner
               <span className="text-[#B9673D]">
                 {" "}of your home.
               </span>
             </h2>
 
-            <p className="mt-3 max-w-xl leading-7 text-[#777970]">
+            <p className="mt-3 max-w-xl leading-7 text-[#777970] dark:text-slate-400">
               Find the right help for everyday fixes, essential repairs
               and the little things that make a house feel like home.
             </p>
@@ -157,7 +157,7 @@ export default function Categories() {
 
           <Link
             to="/services"
-            className="inline-flex items-center gap-2 font-bold text-[#A65332] transition hover:gap-3"
+            className="inline-flex items-center gap-2 font-bold text-[#A65332] transition hover:gap-3 dark:text-blue-400"
           >
             Explore all services
             <FaArrowRight className="text-xs" />
@@ -170,7 +170,7 @@ export default function Categories() {
           <button
             onClick={scrollPrev}
             aria-label="Previous services"
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-[#DED5C9] bg-white text-[#A65332] transition hover:bg-[#A65332] hover:text-white"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-[#DED5C9] bg-white text-[#A65332] transition hover:bg-[#A65332] hover:text-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
           >
             <FaChevronLeft />
           </button>
@@ -178,7 +178,7 @@ export default function Categories() {
           <button
             onClick={scrollNext}
             aria-label="Next services"
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-[#DED5C9] bg-white text-[#A65332] transition hover:bg-[#A65332] hover:text-white"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-[#DED5C9] bg-white text-[#A65332] transition hover:bg-[#A65332] hover:text-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
           >
             <FaChevronRight />
           </button>
@@ -203,9 +203,9 @@ export default function Categories() {
                 key={item.title}
                 data-service-card
                 to={`/services?category=${encodeURIComponent(item.category)}`}
-                className="group relative min-w-[75%] snap-start overflow-hidden rounded-2xl border border-[#E8E2D8] bg-white p-5 transition duration-300 hover:-translate-y-1 hover:border-[#D9B29C] hover:shadow-xl hover:shadow-[#6D5944]/10 sm:min-w-[45%] lg:min-w-[calc(25%-12px)] sm:p-6"
+                className="group relative min-w-[75%] snap-start overflow-hidden rounded-2xl border border-[#E8E2D8] bg-white p-5 transition duration-300 hover:-translate-y-1 hover:border-[#D9B29C] hover:shadow-xl hover:shadow-[#6D5944]/10 dark:border-slate-700 dark:bg-slate-800 dark:hover:border-slate-500 sm:min-w-[45%] lg:min-w-[calc(25%-12px)] sm:p-6"
               >
-                <span className="absolute right-4 top-4 text-xs font-bold text-[#C8C2B8]">
+                <span className="absolute right-4 top-4 text-xs font-bold text-[#C8C2B8] dark:text-slate-500">
                   {String(index + 1).padStart(2, "0")}
                 </span>
 
@@ -215,15 +215,15 @@ export default function Categories() {
                   <Icon className="text-lg" />
                 </div>
 
-                <h3 className="mt-5 font-extrabold text-[#292D29]">
+                <h3 className="mt-5 font-extrabold text-[#292D29] dark:text-white">
                   {item.title}
                 </h3>
 
-                <p className="mt-2 min-h-10 text-sm leading-5 text-[#85867F]">
+                <p className="mt-2 min-h-10 text-sm leading-5 text-[#85867F] dark:text-slate-400">
                   {item.desc}
                 </p>
 
-                <div className="mt-5 flex items-center justify-between border-t border-[#F0ECE5] pt-4 text-xs font-bold text-[#A65332]">
+                <div className="mt-5 flex items-center justify-between border-t border-[#F0ECE5] pt-4 text-xs font-bold text-[#A65332] dark:border-slate-700 dark:text-blue-400">
                   Explore service
                   <FaArrowRight className="transition group-hover:translate-x-1" />
                 </div>

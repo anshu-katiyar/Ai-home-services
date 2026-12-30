@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 :root {
   font-family:
@@ -25,6 +26,40 @@
   --surface: #ffffff;
   --surface-soft: #f8fafc;
   --border: #e2e8f0;
+}
+/* Global Dark Theme */
+.dark {
+  color-scheme: dark;
+
+  --text-dark: #e2e8f0;
+  --text-muted: #94a3b8;
+  --surface: #0f172a;
+  --surface-soft: #1e293b;
+  --border: #334155;
+}
+
+/* Global page background */
+.dark body {
+  background: #0b1120;
+  color: var(--text-dark);
+}
+
+/* Form controls */
+.dark input,
+.dark textarea,
+.dark select {
+  background-color: #1e293b;
+  color: #f1f5f9;
+  border-color: #475569;
+}
+
+/* Scrollbar */
+.dark ::-webkit-scrollbar-track {
+  background: #0f172a;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: #475569;
 }
 
 * {

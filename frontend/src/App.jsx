@@ -13,7 +13,7 @@ import CustomerDashboard from "./pages/CustomerDashboard";
 import ProviderDashboard from "./pages/ProviderDashboard";
 import AdminDashboard from "./pages/AdminDashboard";
 import OwnerManagement from "./pages/OwnerManagement";
-
+import Payment from "./pages/Payment";
 import ProtectedRoute from "./routes/ProtectedRoute";
 import ServiceDetails from "./pages/ServiceDetails";
 import Booking from "./pages/Booking";
@@ -38,7 +38,7 @@ function App() {
         <Route path="/signup" element={<Signup />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/services/:id" element={<ServiceDetails />} />
-
+        <Route path="/payment/:bookingId" element={<Payment />} />
         {/* Customer */}
         <Route
           path="/customer"
