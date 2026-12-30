@@ -61,6 +61,20 @@ useEffect(() => {
   };
 }, []);
 
+useEffect(() => {
+  const handleEscape = (event) => {
+    if (event.key === "Escape") {
+      setShowAccountMenu(false);
+    }
+  };
+
+  document.addEventListener("keydown", handleEscape);
+
+  return () => {
+    document.removeEventListener("keydown", handleEscape);
+  };
+}, []);
+
 const seenNotificationIdsRef = useRef(new Set());
 const hasLoadedNotificationsRef = useRef(false);
   const unreadCount = notifications.filter(
