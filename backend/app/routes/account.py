@@ -366,10 +366,12 @@ def upload_profile_photo(
 
     except HTTPException:
         raise
-    except Exception:
+    except Exception as e:
+        import traceback
+        traceback.print_exc()
         raise HTTPException(
             status_code=500,
-            detail="Profile photo upload failed. Please try again."
+            detail=f"Profile photo upload failed: {str(e)}"
         )
     finally:
         file.file.close()
