@@ -312,8 +312,13 @@ const handleMarkAllRead = async () => {
 
               {/* Notification dropdown */}
 
-              {showNotifications && (
-                <div className="absolute right-0 mt-3 w-[340px] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
+              <div
+  className={`absolute right-0 mt-3 w-[340px] origin-top-right overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl transition-all duration-200 ease-out ${
+    showNotifications
+      ? "translate-y-0 scale-100 opacity-100"
+      : "pointer-events-none -translate-y-2 scale-95 opacity-0"
+  }`}
+>
 
                   <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
                     <div>
@@ -392,7 +397,6 @@ const handleMarkAllRead = async () => {
 
                   </div>
                 </div>
-              )}
 
             </div>
           )}
@@ -415,8 +419,13 @@ const handleMarkAllRead = async () => {
       )}
     </button>
 
-    {showAccountMenu && (
-      <div className="absolute right-0 mt-3 w-72 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
+    <div
+  className={`absolute right-0 mt-3 w-72 origin-top-right overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl transition-all duration-200 ease-out ${
+    showAccountMenu
+      ? "translate-y-0 scale-100 opacity-100"
+      : "pointer-events-none -translate-y-2 scale-95 opacity-0"
+  }`}
+>
 
         <div className="border-b border-slate-100 bg-slate-50 px-5 py-4">
           <div className="flex items-center gap-3">
@@ -470,7 +479,6 @@ const handleMarkAllRead = async () => {
           </button>
         </div>
       </div>
-    )}
   </div>
 )}
 
@@ -512,8 +520,13 @@ const handleMarkAllRead = async () => {
 
       {/* Mobile Navigation */}
 
-      {mobileMenu && (
-        <div className="border-t border-slate-100 bg-white px-5 py-5 shadow-xl lg:hidden">
+      <div
+  className={`overflow-hidden bg-white px-5 shadow-xl transition-all duration-300 ease-in-out lg:hidden ${
+    mobileMenu
+      ? "max-h-[600px] translate-y-0 border-t border-slate-100 py-5 opacity-100"
+      : "pointer-events-none max-h-0 -translate-y-2 border-transparent py-0 opacity-0"
+  }`}
+>
 
           <nav className="flex flex-col gap-2">
 
@@ -599,7 +612,6 @@ const handleMarkAllRead = async () => {
 
           </nav>
         </div>
-      )}
     </header>
   );
 }
