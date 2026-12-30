@@ -22,6 +22,7 @@ const { token, role, logout, fullName, email } = useAuth();
 
   const [mobileMenu, setMobileMenu] = useState(false);
   const [showAccountMenu, setShowAccountMenu] = useState(false);
+  const accountMenuRef = useRef(null);
 
   const [profileImage, setProfileImage] = useState("");
 
@@ -42,6 +43,24 @@ useEffect(() => {
 
   loadAccountProfile();
 }, [token, location.pathname]);
+
+useEffect(() => {
+  const handleOutsideClick = (event) => {
+    if (
+      accountMenuRef.current &&
+      !accountMenuRef.current.contains(event.target)
+    ) {
+      setShowAccountMenu(false);
+    }
+  };
+
+  document.addEventListener("mousedown", handleOutsideClick);
+
+  return () => {
+    document.removeEventListener("mousedown", handleOutsideClick);
+  };
+}, []);
+
 const seenNotificationIdsRef = useRef(new Set());
 const hasLoadedNotificationsRef = useRef(false);
   const unreadCount = notifications.filter(
@@ -365,7 +384,7 @@ const handleMarkAllRead = async () => {
           )}
 
           {token && (
-  <div className="relative">
+  <div ref={accountMenuRef} className="relative">
     <button
       onClick={() => setShowAccountMenu(!showAccountMenu)}
       className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-full border-2 border-blue-100 bg-slate-100 shadow-sm transition hover:border-blue-500"
